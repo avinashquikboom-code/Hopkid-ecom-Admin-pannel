@@ -4,13 +4,13 @@ import { useAdminAuth } from '../../context/AuthContext';
 import { HopkidIcon } from '../common/HopkidIcon';
 
 interface TopHeaderProps {
-  onOpenMobileSidebar: () => void;
+  onToggleSidebar: () => void;
   searchQuery: string;
   onSearchChange: (value: string) => void;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
-  onOpenMobileSidebar,
+  onToggleSidebar,
   searchQuery,
   onSearchChange,
 }) => {
@@ -25,7 +25,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
       <div className="flex flex-1 items-center gap-3 sm:gap-4">
         <button
           type="button"
-          onClick={onOpenMobileSidebar}
+          onClick={onToggleSidebar}
           className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#EBEBEB] bg-[#F7F7F7] text-[#242424] transition-colors hover:bg-[#EBF7F4] hover:text-[#3BA38B]"
           aria-label="Toggle navigation menu"
         >

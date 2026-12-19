@@ -1,6 +1,9 @@
 import React, { createContext, useContext, useState } from 'react';
+import { setAccessToken } from '../services/apiClient';
+import { ecommerceAdminApi } from '../services/ecommerceAdminApi';
 
 interface AdminUser {
+  id: string;
   name: string;
   email: string;
   role: string;
@@ -38,22 +41,30 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({
       return { ok: false, error: 'Password must be at least 6 characters.' };
     }
 
-    const user: AdminUser = {
-      name: 'Ananya Verma',
-      email: email.trim(),
-      role: 'Super Admin',
-    };
-    setAdmin(user);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-    } catch {
-      // ignore
+      const res = await ecommerceAdminApi.login(email.trim(), password);
+      const { accessToken, user } = res.data;
+      setAccessToken(accessToken);
+      const adminUser: AdminUser = {
+        id: user.id,
+        name: user.fullName,
+        email: user.email,
+        role: user.role,
+      };
+      setAdmin(adminUser);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(adminUser));
+      return { ok: true };
+    } catch (err) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : 'Authentication failed.',
+      };
     }
-    return { ok: true };
   };
 
   const logout = () => {
     setAdmin(null);
+    setAccessToken(null);
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {

@@ -10,17 +10,32 @@ export interface LayoutOutletContext {
 export const AdminLayout: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [desktopOpen, setDesktopOpen] = useState(
+    () => localStorage.getItem('hopkid_sidebar') !== 'closed',
+  );
+
+  // Desktop collapses the fixed sidebar; smaller screens open it as a drawer.
+  const toggleSidebar = () => {
+    if (window.matchMedia('(min-width: 1024px)').matches) {
+      localStorage.setItem('hopkid_sidebar', desktopOpen ? 'closed' : 'open');
+      setDesktopOpen(!desktopOpen);
+    } else {
+      setMobileOpen(true);
+    }
+  };
 
   return (
     <div className="flex min-h-screen bg-[#F7F7F7] text-[#242424]">
       <Sidebar
+        desktopOpen={desktopOpen}
+        onToggleDesktop={toggleSidebar}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <TopHeader
-          onOpenMobileSidebar={() => setMobileOpen(true)}
+          onToggleSidebar={toggleSidebar}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
         />

@@ -5,6 +5,14 @@ import { AdminAuthProvider, useAdminAuth } from './context/AuthContext';
 import { DashboardPage } from './pages/DashboardPage';
 import { DeliveryPartnersPage } from './pages/DeliveryPartnersPage';
 import { LoginPage } from './pages/LoginPage';
+import { ProductsPage } from './pages/ProductsPage';
+import { CategoriesPage } from './pages/CategoriesPage';
+import { InventoryPage } from './pages/InventoryPage';
+import { OrdersPage } from './pages/OrdersPage';
+import { CustomersPage } from './pages/CustomersPage';
+import { CouponsPage } from './pages/CouponsPage';
+import { BannersPage } from './pages/BannersPage';
+import { ReturnsAndReviewsPage } from './pages/ReturnsAndReviewsPage';
 import { SectionPage } from './pages/SectionPage';
 
 const RequireAdminAuth: React.FC<{ children: React.ReactNode }> = ({
@@ -31,154 +39,23 @@ export function App() {
             }
           >
             <Route path="/" element={<DashboardPage />} />
-            <Route
-              path="/orders"
-              element={
-                <SectionPage
-                  title="Orders Management"
-                  description="Track, fulfill, and manage all Hopkid customer orders."
-                />
-              }
-            />
-            <Route
-              path="/products"
-              element={
-                <SectionPage
-                  title="All Products"
-                  description="Browse and edit your kids' fashion catalog."
-                />
-              }
-            />
-            <Route
-              path="/products/new"
-              element={
-                <SectionPage
-                  title="Add New Product"
-                  description="Create a new kids' clothing listing with sizes, colors, and pricing."
-                />
-              }
-            />
-            <Route
-              path="/products/attributes"
-              element={
-                <SectionPage
-                  title="Size & Color Attributes"
-                  description="Manage age groups, sizes, fabric types, and color swatches."
-                />
-              }
-            />
-            <Route
-              path="/categories"
-              element={
-                <SectionPage
-                  title="Categories"
-                  description="Organize Boys, Girls, Baby, and Festive collections."
-                />
-              }
-            />
-            <Route
-              path="/brands"
-              element={
-                <SectionPage
-                  title="Brands"
-                  description="Manage Hopkid in-house lines and partner kids' labels."
-                />
-              }
-            />
-            <Route
-              path="/inventory"
-              element={
-                <SectionPage
-                  title="Inventory Management"
-                  description="Monitor stock levels, low-stock alerts, and warehouse SKUs."
-                />
-              }
-            />
-            <Route
-              path="/customers"
-              element={
-                <SectionPage
-                  title="Customers"
-                  description="View customer profiles, order history, and loyalty segments."
-                />
-              }
-            />
-            <Route
-              path="/delivery-partners"
-              element={<DeliveryPartnersPage />}
-            />
-            <Route
-              path="/marketing/campaigns"
-              element={
-                <SectionPage
-                  title="Marketing Campaigns"
-                  description="Launch seasonal sales and celebration campaigns."
-                />
-              }
-            />
-            <Route
-              path="/marketing/notifications"
-              element={
-                <SectionPage
-                  title="Email & Push Notifications"
-                  description="Send targeted offers and order updates to parents."
-                />
-              }
-            />
-            <Route
-              path="/discounts"
-              element={
-                <SectionPage
-                  title="Discounts & Coupons"
-                  description="Create promo codes, festive flat discounts, and BOGO offers."
-                />
-              }
-            />
-            <Route
-              path="/banners"
-              element={
-                <SectionPage
-                  title="Banners & Sliders"
-                  description="Upload and schedule homepage hero banners and collection promos."
-                />
-              }
-            />
-            <Route
-              path="/homepage"
-              element={
-                <SectionPage
-                  title="Homepage Manager"
-                  description="Curate featured collections and storefront layout blocks."
-                />
-              }
-            />
-            <Route
-              path="/reports/sales"
-              element={
-                <SectionPage
-                  title="Sales Reports"
-                  description="Analyze revenue trends, conversion rates, and category performance."
-                />
-              }
-            />
-            <Route
-              path="/reports/customers"
-              element={
-                <SectionPage
-                  title="Customer Insights"
-                  description="Track retention, repeat buyers, and cohort growth."
-                />
-              }
-            />
-            <Route
-              path="/returns"
-              element={
-                <SectionPage
-                  title="Returns & Refunds"
-                  description="Review return requests, size exchanges, and refund settlements."
-                />
-              }
-            />
+            <Route path="/orders" element={<OrdersPage />} />
+            <Route path="/products" element={<ProductsPage />} />
+            <Route path="/products/new" element={<ProductsPage />} />
+            <Route path="/products/attributes" element={<ProductsPage />} />
+            <Route path="/categories" element={<CategoriesPage />} />
+            <Route path="/brands" element={<CategoriesPage />} />
+            <Route path="/inventory" element={<InventoryPage />} />
+            <Route path="/customers" element={<CustomersPage />} />
+            <Route path="/delivery-partners" element={<DeliveryPartnersPage />} />
+            <Route path="/marketing/campaigns" element={<BannersPage />} />
+            <Route path="/marketing/notifications" element={<SectionPage title="Email & Push Notifications" description="Send targeted offers and order updates to parents." />} />
+            <Route path="/discounts" element={<CouponsPage />} />
+            <Route path="/banners" element={<BannersPage />} />
+            <Route path="/homepage" element={<BannersPage />} />
+            <Route path="/reports/sales" element={<DashboardPage />} />
+            <Route path="/reports/customers" element={<CustomersPage />} />
+            <Route path="/returns" element={<ReturnsAndReviewsPage />} />
             <Route
               path="/users"
               element={

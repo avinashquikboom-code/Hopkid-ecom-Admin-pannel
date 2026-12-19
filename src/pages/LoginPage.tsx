@@ -41,10 +41,10 @@ export const LoginPage: React.FC = () => {
         <div className="m-auto w-full max-w-sm">
           <img src="/hopkid-wordmark.png" alt="Hopkid" className="mx-auto h-auto w-56" />
 
-          <h1 className="mt-10 text-3xl font-extrabold tracking-tight text-[#242424]">
+          <h1 className="mt-10 text-center text-3xl font-extrabold tracking-tight text-[#242424]">
             Sign in to your store
           </h1>
-          <p className="mt-2 text-[15px] font-medium text-[#545454]">
+          <p className="mt-2 text-center text-[15px] font-medium text-[#545454]">
             Manage products, orders and offers.
           </p>
 

@@ -1,3 +1,4 @@
+import { ecommerceAdminApi } from './ecommerceAdminApi';
 import type { DashboardData, DateRangeKey, SalesPoint } from '../types/dashboard';
 
 const SALES_SERIES_BY_RANGE: Record<
@@ -284,23 +285,89 @@ export function getDemoDashboardData(range: DateRangeKey = '30d'): DashboardData
   };
 }
 
-/**
- * Fetches dashboard metrics from the configured backend API if VITE_API_URL is set,
- * otherwise returns the isolated Hopkid demo dataset after a short simulated delay.
- */
 export async function fetchDashboardData(range: DateRangeKey = '30d'): Promise<DashboardData> {
-  const apiUrl = import.meta.env.VITE_API_URL as string | undefined;
+  const res = await ecommerceAdminApi.getDashboard(range);
+  const apiData = res.data;
+  const m = apiData.metrics;
+  const base = getDemoDashboardData(range);
 
-  if (apiUrl) {
-    const response = await fetch(`${apiUrl}/admin/dashboard?range=${range}`);
-    if (!response.ok) {
-      throw new Error(`Dashboard API returned ${response.status}`);
-    }
-    return (await response.json()) as DashboardData;
-  }
+  const formatInr = (n: number) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
-  // Isolated fallback/demo data
-  return new Promise((resolve) => {
-    setTimeout(() => resolve(getDemoDashboardData(range)), 180);
-  });
+  return {
+    ...base,
+    kpis: [
+      { ...base.kpis[0], label: 'Total Sales', value: formatInr(m.totalSales) },
+      { ...base.kpis[1], label: 'Total Orders', value: String(m.totalOrders) },
+      { ...base.kpis[2], label: 'Total Customers', value: String(m.totalCustomers) },
+      {
+        ...base.kpis[3],
+        label: 'Active Products',
+        value: `${m.activeProducts}/${m.totalProducts}`,
+      },
+    ],
+    salesTotal: formatInr(m.revenue),
+    salesGrowth: m.pendingPayments > 0 ? `Pending: ${formatInr(m.pendingPayments)}` : 'All Paid',
+    salesComparisonText: `Range: ${range}`,
+    salesSeries: (apiData.salesSeries || []).map((p: any) => ({
+      date: p.date,
+      sales: Number(p.sales || 0),
+      orders: Number(p.orders || 0),
+    })),
+    totalOrdersCount: m.totalOrders,
+    orderStatuses: [
+      { name: 'Pending', count: m.pendingOrders, percentage: m.totalOrders ? Math.round((m.pendingOrders / m.totalOrders) * 100) : 0, color: '#FABF14' },
+      { name: 'Processing', count: m.processingOrders, percentage: m.totalOrders ? Math.round((m.processingOrders / m.totalOrders) * 100) : 0, color: '#3BA38B' },
+      { name: 'Delivered', count: m.deliveredOrders, percentage: m.totalOrders ? Math.round((m.deliveredOrders / m.totalOrders) * 100) : 0, color: '#22C55E' },
+      { name: 'Cancelled', count: m.cancelledOrders, percentage: m.totalOrders ? Math.round((m.cancelledOrders / m.totalOrders) * 100) : 0, color: '#DB1215' },
+    ],
+    recentOrders: (apiData.recentOrders || []).map((o: any) => {
+      const name = o.customer?.fullName || 'Guest Customer';
+      const initials = name
+        .split(' ')
+        .map((w: string) => w[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
+      return {
+        id: o.orderNumber || o.id,
+        customerName: name,
+        customerInitials: initials || 'GC',
+        avatarBg: '#EBF7F4',
+        amount: formatInr(o.grandTotal),
+        status: (o.status === 'DELIVERED'
+          ? 'Delivered'
+          : o.status === 'SHIPPED'
+            ? 'Shipped'
+            : o.status === 'CANCELLED'
+              ? 'Cancelled'
+              : o.status === 'PENDING'
+                ? 'Pending'
+                : 'Processing') as any,
+        date: new Date(o.createdAt).toLocaleDateString('en-IN'),
+      };
+    }),
+    topProducts: (apiData.topProducts || []).map((p: any, idx: number) => ({
+      id: p.sku || String(idx),
+      rank: idx + 1,
+      name: p.name,
+      variant: p.sku,
+      sold: Number(p.unitsSold || 0),
+      price: formatInr(p.revenue),
+      bgTint: '#EBF7F4',
+      iconName: 'tshirt' as const,
+    })),
+    inventory: (apiData.lowStockAlerts || []).map((inv: any) => ({
+      id: inv.variantId || inv.sku,
+      sku: inv.sku,
+      name: inv.productName,
+      quantity: Number(inv.quantityOnHand || 0),
+      status: inv.quantityOnHand <= 0 ? 'Out of Stock' : 'Low Stock',
+    })),
+    todayStats: [
+      { ...base.todayStats[0], label: 'Orders', value: String(m.totalOrders) },
+      { ...base.todayStats[1], label: 'Revenue', value: formatInr(m.revenue) },
+      { ...base.todayStats[2], label: 'New Customers', value: String(m.newCustomers) },
+      { ...base.todayStats[3], label: 'Low Stock', value: String(m.lowStockProducts) },
+    ],
+  };
 }
