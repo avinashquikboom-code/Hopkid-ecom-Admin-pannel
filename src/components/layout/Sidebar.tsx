@@ -109,17 +109,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onCloseMobile }) =
           onClick={onCloseMobile}
           className="flex items-center gap-2.5 group"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm ring-1 ring-white/25 shadow-sm transition-transform group-hover:scale-105">
-            <HopkidIcon name="crown" active className="h-5 w-5 text-[#FABF14]" />
+          <div className="rounded-xl bg-white px-2.5 py-1.5 shadow-sm transition-transform group-hover:scale-105">
+            <img src="/hopkid-wordmark.png" alt="Hopkid" className="h-8 w-auto object-contain" />
           </div>
-          <div className="flex flex-col leading-tight">
-            <span className="text-[20px] font-extrabold tracking-tight text-white">
-              Hop<span className="text-[#FABF14]">kid</span>
-            </span>
-            <span className="text-[10px] font-medium uppercase tracking-widest text-emerald-100/80">
-              Kids Fashion Admin
-            </span>
-          </div>
+          <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-100/90">
+            Admin
+          </span>
         </NavLink>
 
         <button

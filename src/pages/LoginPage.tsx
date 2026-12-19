@@ -31,154 +31,131 @@ export const LoginPage: React.FC = () => {
     navigate('/');
   };
 
+  const inputClass =
+    'h-13 w-full rounded-xl border border-[#D9D9D9] bg-white pl-11 text-[15px] font-semibold text-[#242424] placeholder:text-[#8A8A8A] transition-colors focus:border-[#057A70] focus:ring-4 focus:ring-[#3BA38B]/15 focus:outline-none';
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F7F7F7] p-4 sm:p-6">
-      <div className="grid w-full max-w-4xl overflow-hidden rounded-3xl border border-[#EBEBEB] bg-white shadow-xl lg:grid-cols-12">
-        {/* Left Brand Panel */}
-        <div
-          className="flex flex-col justify-between p-8 text-white lg:col-span-5"
-          style={{
-            background: 'linear-gradient(180deg, #3BA38B 0%, #057A70 100%)',
-          }}
-        >
-          <div>
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
-                <HopkidIcon name="crown" active className="h-6 w-6 text-[#FABF14]" />
-              </div>
-              <div>
-                <span className="text-2xl font-extrabold tracking-tight">
-                  Hop<span className="text-[#FABF14]">kid</span>
-                </span>
-                <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-100">
-                  Admin Console
-                </p>
-              </div>
-            </div>
+    <div className="grid min-h-screen bg-white lg:grid-cols-2">
+      {/* Sign-in */}
+      <main className="flex flex-col px-6 py-8 sm:px-12">
+        <div className="m-auto w-full max-w-sm">
+          <img src="/hopkid-wordmark.png" alt="Hopkid" className="mx-auto h-auto w-56" />
 
-            <h1 className="mt-8 text-2xl font-extrabold leading-snug sm:text-3xl">
-              Every Moment is a Celebration
-            </h1>
-            <p className="mt-2 text-sm text-emerald-50/90 leading-relaxed">
-              Manage Hopkid orders, kids fashion inventory, banners, coupons, and store analytics from one dashboard.
-            </p>
-          </div>
-
-          <div className="mt-8 overflow-hidden rounded-2xl bg-white/10 p-2 ring-1 ring-white/15">
-            <img
-              src="/images/welcome-kids.jpg"
-              alt="Hopkid kids fashion"
-              className="h-44 w-full rounded-xl object-cover object-top"
-            />
-          </div>
-        </div>
-
-        {/* Right Login Form */}
-        <div className="flex flex-col justify-center p-7 sm:p-10 lg:col-span-7">
-          <div className="mb-6">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF7F4] px-3 py-1 text-xs font-bold text-[#3BA38B]">
-              <HopkidIcon name="sparkles" className="h-3.5 w-3.5" />
-              Super Admin Access
-            </span>
-            <h2 className="mt-3 text-2xl font-extrabold text-[#242424]">
-              Welcome Back
-            </h2>
-            <p className="mt-1 text-sm text-[#545454]">
-              Sign in with your Hopkid admin credentials.
-            </p>
-          </div>
+          <h1 className="mt-10 text-3xl font-extrabold tracking-tight text-[#242424]">
+            Sign in to your store
+          </h1>
+          <p className="mt-2 text-[15px] font-medium text-[#545454]">
+            Manage products, orders and offers.
+          </p>
 
           {error && (
-            <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-700">
+            <div
+              role="alert"
+              className="mt-6 flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-[#B80F12]"
+            >
               <HopkidIcon name="alert" className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <div>
-              <label className="mb-1.5 block text-xs font-bold text-[#242424]">
-                Admin Email
+              <label htmlFor="email" className="mb-2 block text-sm font-bold text-[#242424]">
+                Email
               </label>
               <div className="relative">
                 <HopkidIcon
                   name="mail"
-                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#545454]"
+                  className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#545454]"
                 />
                 <input
+                  id="email"
                   type="email"
+                  autoComplete="username"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@hopkid.in"
-                  className="h-11 w-full rounded-xl border border-[#EBEBEB] bg-[#F7F7F7] pr-4 pl-10 text-sm font-semibold text-[#242424] focus:border-[#3BA38B] focus:bg-white focus:outline-none"
+                  className={`${inputClass} pr-4`}
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-bold text-[#242424]">
+              <label htmlFor="password" className="mb-2 block text-sm font-bold text-[#242424]">
                 Password
               </label>
               <div className="relative">
                 <HopkidIcon
                   name="lock"
-                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#545454]"
+                  className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#545454]"
                 />
                 <input
+                  id="password"
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter password"
-                  className="h-11 w-full rounded-xl border border-[#EBEBEB] bg-[#F7F7F7] pr-11 pl-10 text-sm font-semibold text-[#242424] focus:border-[#3BA38B] focus:bg-white focus:outline-none"
+                  className={`${inputClass} pr-12`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((p) => !p)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 text-[#545454] hover:text-[#3BA38B]"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded-lg p-1.5 text-[#545454] hover:bg-[#EBF7F4] hover:text-[#057A70]"
                 >
-                  <HopkidIcon
-                    name={showPassword ? 'eyeOff' : 'eye'}
-                    className="h-4 w-4"
-                  />
+                  <HopkidIcon name={showPassword ? 'eyeOff' : 'eye'} className="h-4 w-4" />
                 </button>
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-xs">
-              <label className="flex items-center gap-2 font-semibold text-[#545454]">
+            <div className="flex items-center justify-between text-sm">
+              <label className="flex cursor-pointer items-center gap-2 font-semibold text-[#545454]">
                 <input
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="accent-[#3BA38B]"
+                  className="h-4 w-4 rounded accent-[#057A70]"
                 />
-                Remember me
+                Keep me signed in
               </label>
               <button
                 type="button"
                 onClick={() =>
                   setError('Password reset instructions can be requested from Super Admin.')
                 }
-                className="font-bold text-[#3BA38B] hover:underline"
+                className="cursor-pointer font-bold text-[#057A70] hover:underline"
               >
-                Forgot Password?
+                Forgot password?
               </button>
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#3BA38B] to-[#057A70] text-sm font-bold text-white shadow-md transition-opacity hover:opacity-95 disabled:opacity-60"
+              className="h-13 w-full cursor-pointer rounded-xl bg-[#057A70] text-[15px] font-extrabold text-white transition-colors hover:bg-[#04655D] focus-visible:ring-4 focus-visible:ring-[#3BA38B]/40 focus-visible:outline-none disabled:opacity-60"
             >
-              {loading ? 'Signing in...' : 'Sign In to Dashboard'}
-              <HopkidIcon name="arrowRight" className="h-4 w-4" />
+              {loading ? 'Signing in...' : 'Sign in'}
             </button>
           </form>
         </div>
-      </div>
+      </main>
+
+      {/* Brand photo */}
+      <aside className="relative hidden flex-col overflow-hidden bg-[#E5D6EE] lg:flex">
+        <p className="relative z-10 px-12 pt-14 text-center text-4xl leading-tight font-extrabold text-balance text-[#3F2356] xl:text-5xl">
+          Every moment is a celebration
+        </p>
+        <div className="relative min-h-0 flex-1">
+          <img
+            src="/images/welcome-kids.jpg"
+            alt="Three smiling children in Hopkid clothes"
+            className="absolute bottom-0 left-1/2 aspect-[1200/896] max-h-full w-full max-w-none -translate-x-1/2 object-cover object-bottom [mask-image:linear-gradient(to_bottom,transparent,black_18%)]"
+          />
+        </div>
+      </aside>
     </div>
   );
 };
