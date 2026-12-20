@@ -12,14 +12,14 @@ const QUICK_ACTIONS: {
   {
     label: 'Add Product',
     to: '/products/new',
-    bg: 'bg-[#EBF7F4]',
-    iconBg: 'bg-[#3BA38B]',
+    bg: 'bg-mint',
+    iconBg: 'bg-brand',
     iconName: 'plusCircle',
   },
   {
     label: 'Manage Orders',
     to: '/orders',
-    bg: 'bg-[#EBF7F4]',
+    bg: 'bg-mint',
     iconBg: 'bg-[#2563EB]',
     iconName: 'bag',
   },
@@ -34,7 +34,7 @@ const QUICK_ACTIONS: {
     label: 'Create Coupon',
     to: '/discounts',
     bg: 'bg-[#FFE4D4]',
-    iconBg: 'bg-[#A7144C]',
+    iconBg: 'bg-berry',
     iconName: 'discounts',
   },
   {
@@ -47,8 +47,8 @@ const QUICK_ACTIONS: {
   {
     label: 'View Reports',
     to: '/reports/sales',
-    bg: 'bg-[#D7EFE9]',
-    iconBg: 'bg-[#3AA08B]',
+    bg: 'bg-mint-strong',
+    iconBg: 'bg-brand',
     iconName: 'reports',
   },
 ];
@@ -57,10 +57,10 @@ export const QuickActionsCard: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <section className="rounded-2xl border border-[#EBEBEB] bg-white p-5 shadow-sm">
+    <section className="rounded-2xl border border-line bg-white p-5 shadow-sm">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-[17px] font-bold text-[#242424]">Quick Actions</h2>
-        <span className="text-xs font-medium text-[#545454]">
+        <h2 className="text-base font-bold text-ink">Quick Actions</h2>
+        <span className="text-xs font-medium text-ink-muted">
           One-click store shortcuts
         </span>
       </div>
@@ -71,14 +71,14 @@ export const QuickActionsCard: React.FC = () => {
             key={label}
             type="button"
             onClick={() => navigate(to)}
-            className={`group flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-[#EBEBEB]/70 p-4 text-center transition-all duration-200 hover:-translate-y-1 hover:shadow-md ${bg}`}
+            className={`group flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-line/70 p-4 text-center transition-all duration-200 hover:-translate-y-1 hover:shadow-md ${bg}`}
           >
             <div
               className={`flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-sm transition-transform duration-200 group-hover:scale-110 ${iconBg}`}
             >
               <HopkidIcon name={iconName} className="h-5 w-5" />
             </div>
-            <span className="text-xs font-bold text-[#242424] leading-tight">
+            <span className="text-xs font-bold text-ink leading-tight">
               {label}
             </span>
           </button>

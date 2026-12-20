@@ -11,7 +11,7 @@ interface InventoryStatusCardProps {
 const STOCK_BADGE: Record<StockStatus, string> = {
   'In Stock': 'bg-[#E7F8EA] text-[#15803D]',
   'Low Stock': 'bg-[#F1F3CD] text-[#B45309]',
-  'Out of Stock': 'bg-[#FFE4D4] text-[#A7144C]',
+  'Out of Stock': 'bg-[#FFE4D4] text-berry',
 };
 
 export const InventoryStatusCard: React.FC<InventoryStatusCardProps> = ({
@@ -21,13 +21,13 @@ export const InventoryStatusCard: React.FC<InventoryStatusCardProps> = ({
   const navigate = useNavigate();
 
   return (
-    <section className="flex h-full flex-col rounded-2xl border border-[#EBEBEB] bg-white p-5 shadow-sm">
+    <section className="flex h-full flex-col rounded-2xl border border-line bg-white p-5 shadow-sm">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-[17px] font-bold text-[#242424]">Inventory Status</h2>
+        <h2 className="text-base font-bold text-ink">Inventory Status</h2>
         <button
           type="button"
           onClick={() => navigate('/inventory')}
-          className="inline-flex items-center gap-1 rounded-lg bg-[#EBF7F4] px-3 py-1.5 text-xs font-bold text-[#3BA38B] transition-colors hover:bg-[#D7EFE9]"
+          className="inline-flex items-center gap-1 rounded-lg bg-mint px-3 py-1.5 text-xs font-bold text-brand transition-colors hover:bg-mint-strong"
         >
           View All
           <HopkidIcon name="arrowUpRight" className="h-3.5 w-3.5" />
@@ -35,9 +35,9 @@ export const InventoryStatusCard: React.FC<InventoryStatusCardProps> = ({
       </div>
 
       {loading ? (
-        <div className="h-[200px] animate-pulse rounded-xl bg-[#F7F7F7]" />
+        <div className="h-[200px] animate-pulse rounded-xl bg-surface" />
       ) : items.length === 0 ? (
-        <div className="flex h-[200px] items-center justify-center rounded-xl bg-[#F7F7F7] text-sm text-[#545454]">
+        <div className="flex h-[200px] items-center justify-center rounded-xl bg-surface text-sm text-ink-muted">
           No inventory items to display.
         </div>
       ) : (
@@ -46,20 +46,20 @@ export const InventoryStatusCard: React.FC<InventoryStatusCardProps> = ({
             <div
               key={item.id}
               onClick={() => navigate('/inventory')}
-              className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#EBEBEB]/70 bg-[#F7F7F7]/60 p-3 transition-all hover:border-[#3AA08B]/40 hover:bg-[#EBF7F4]/40"
+              className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line/70 bg-surface/60 p-3 transition-all hover:border-brand/40 hover:bg-mint/40"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#3BA38B] shadow-2xs ${item.colorSwatch}`}
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-brand shadow-2xs ${item.colorSwatch}`}
                 >
                   <HopkidIcon name={item.iconName} className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate text-[13.5px] font-bold text-[#242424]">
+                  <p className="truncate text-[13px] font-bold text-ink">
                     {item.name}
                   </p>
-                  <p className="mt-0.5 text-xs font-medium text-[#545454]">
-                    SKU: <span className="font-semibold text-[#242424]">{item.sku}</span>
+                  <p className="mt-0.5 text-xs font-medium text-ink-muted">
+                    SKU: <span className="font-semibold text-ink">{item.sku}</span>
                   </p>
                 </div>
               </div>
@@ -71,10 +71,10 @@ export const InventoryStatusCard: React.FC<InventoryStatusCardProps> = ({
                   {item.status}
                 </span>
                 <div className="w-10 text-right">
-                  <p className="text-sm font-extrabold text-[#242424]">
+                  <p className="text-sm font-extrabold text-ink">
                     {item.quantity}
                   </p>
-                  <p className="text-[10px] font-medium text-[#545454]">qty</p>
+                  <p className="text-[10px] font-medium text-ink-muted">qty</p>
                 </div>
               </div>
             </div>

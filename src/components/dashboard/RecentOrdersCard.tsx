@@ -10,10 +10,10 @@ interface RecentOrdersCardProps {
 
 const STATUS_BADGE_CLASS: Record<OrderBadgeStatus, string> = {
   Delivered: 'bg-[#E7F8EA] text-[#15803D]',
-  Shipped: 'bg-[#EBF7F4] text-[#1D4ED8]',
+  Shipped: 'bg-mint text-[#1D4ED8]',
   Processing: 'bg-[#F1F3CD] text-[#B45309]',
-  Pending: 'bg-[#EBF7F4] text-[#3BA38B]',
-  Cancelled: 'bg-[#FFE4D4] text-[#A7144C]',
+  Pending: 'bg-mint text-brand',
+  Cancelled: 'bg-[#FFE4D4] text-berry',
 };
 
 export const RecentOrdersCard: React.FC<RecentOrdersCardProps> = ({
@@ -23,13 +23,13 @@ export const RecentOrdersCard: React.FC<RecentOrdersCardProps> = ({
   const navigate = useNavigate();
 
   return (
-    <section className="flex h-full flex-col rounded-2xl border border-[#EBEBEB] bg-white p-5 shadow-sm">
+    <section className="flex h-full flex-col rounded-2xl border border-line bg-white p-5 shadow-sm">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-[17px] font-bold text-[#242424]">Recent Orders</h2>
+        <h2 className="text-base font-bold text-ink">Recent Orders</h2>
         <button
           type="button"
           onClick={() => navigate('/orders')}
-          className="inline-flex items-center gap-1 text-xs font-bold text-[#3BA38B] hover:text-[#057A70]"
+          className="inline-flex items-center gap-1 text-xs font-bold text-brand hover:text-brand-dark"
         >
           View All
           <HopkidIcon name="arrowUpRight" className="h-3.5 w-3.5" />
@@ -37,16 +37,16 @@ export const RecentOrdersCard: React.FC<RecentOrdersCardProps> = ({
       </div>
 
       {loading ? (
-        <div className="h-[220px] animate-pulse rounded-xl bg-[#F7F7F7]" />
+        <div className="h-[220px] animate-pulse rounded-xl bg-surface" />
       ) : orders.length === 0 ? (
-        <div className="flex h-[220px] items-center justify-center rounded-xl bg-[#F7F7F7] text-sm text-[#545454]">
+        <div className="flex h-[220px] items-center justify-center rounded-xl bg-surface text-sm text-ink-muted">
           No matching orders found.
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[520px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-[#EBEBEB] text-[11.5px] font-semibold uppercase tracking-wider text-[#545454]">
+              <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                 <th className="pb-3 pr-3">Order ID</th>
                 <th className="pb-3 pr-3">Customer</th>
                 <th className="pb-3 pr-3">Amount</th>
@@ -54,14 +54,14 @@ export const RecentOrdersCard: React.FC<RecentOrdersCardProps> = ({
                 <th className="pb-3 text-right">Date</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EBEBEB]/70 text-[13px]">
+            <tbody className="divide-y divide-line/70 text-[13px]">
               {orders.map((order) => (
                 <tr
                   key={order.id}
                   onClick={() => navigate('/orders')}
-                  className="cursor-pointer transition-colors hover:bg-[#F7F7F7]"
+                  className="cursor-pointer transition-colors hover:bg-surface"
                 >
-                  <td className="py-3 pr-3 font-bold text-[#3BA38B]">{order.id}</td>
+                  <td className="py-3 pr-3 font-bold text-brand">{order.id}</td>
                   <td className="py-3 pr-3">
                     <div className="flex items-center gap-2.5">
                       <span
@@ -69,12 +69,12 @@ export const RecentOrdersCard: React.FC<RecentOrdersCardProps> = ({
                       >
                         {order.customerInitials}
                       </span>
-                      <span className="font-semibold text-[#242424]">
+                      <span className="font-semibold text-ink">
                         {order.customerName}
                       </span>
                     </div>
                   </td>
-                  <td className="py-3 pr-3 font-bold text-[#242424]">{order.amount}</td>
+                  <td className="py-3 pr-3 font-bold text-ink">{order.amount}</td>
                   <td className="py-3 pr-3">
                     <span
                       className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold ${STATUS_BADGE_CLASS[order.status]}`}
@@ -82,7 +82,7 @@ export const RecentOrdersCard: React.FC<RecentOrdersCardProps> = ({
                       {order.status}
                     </span>
                   </td>
-                  <td className="py-3 text-right text-xs font-medium text-[#545454]">
+                  <td className="py-3 text-right text-xs font-medium text-ink-muted">
                     {order.date}
                   </td>
                 </tr>

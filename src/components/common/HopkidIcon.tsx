@@ -62,6 +62,12 @@ import {
   RiLockLine,
   RiEyeLine,
   RiEyeOffLine,
+  RiPlugLine,
+  RiPlugFill,
+  RiDatabase2Line,
+  RiDatabase2Fill,
+  RiFileList3Line,
+  RiFileList3Fill,
   type RemixiconComponentType,
 } from '@remixicon/react';
 
@@ -113,7 +119,10 @@ export type HopkidIconName =
   | 'mail'
   | 'lock'
   | 'eye'
-  | 'eyeOff';
+  | 'eyeOff'
+  | 'plug'
+  | 'database'
+  | 'auditLogs';
 
 const LINE_ICONS: Record<HopkidIconName, RemixiconComponentType> = {
   dashboard: RiDashboardLine,
@@ -164,6 +173,9 @@ const LINE_ICONS: Record<HopkidIconName, RemixiconComponentType> = {
   lock: RiLockLine,
   eye: RiEyeLine,
   eyeOff: RiEyeOffLine,
+  plug: RiPlugLine,
+  database: RiDatabase2Line,
+  auditLogs: RiFileList3Line,
 };
 
 const FILL_ICONS: Partial<Record<HopkidIconName, RemixiconComponentType>> = {
@@ -183,6 +195,9 @@ const FILL_ICONS: Partial<Record<HopkidIconName, RemixiconComponentType>> = {
   users: RiShieldUserFill,
   settings: RiSettings3Fill,
   crown: RiVipCrownFill,
+  plug: RiPlugFill,
+  database: RiDatabase2Fill,
+  auditLogs: RiFileList3Fill,
 };
 
 interface HopkidIconProps {

@@ -37,20 +37,20 @@ export const SalesOverviewCard: React.FC<SalesOverviewCardProps> = ({
   loading,
 }) => {
   return (
-    <section className="flex h-full flex-col rounded-2xl border border-[#EBEBEB] bg-white p-5 shadow-sm">
+    <section className="flex h-full flex-col rounded-2xl border border-line bg-white p-5 shadow-sm">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-[17px] font-bold text-[#242424]">Sales Overview</h2>
+          <h2 className="text-base font-bold text-ink">Sales Overview</h2>
           <div className="mt-1.5 flex flex-wrap items-baseline gap-2.5">
-            <span className="text-2xl font-extrabold tracking-tight text-[#242424]">
+            <span className="text-2xl font-extrabold tracking-tight text-ink">
               {total}
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F8EA] px-2.5 py-0.5 text-xs font-bold text-[#16A34A]">
               <HopkidIcon name="trendingUp" className="h-3.5 w-3.5" />
               {growth}
             </span>
-            <span className="text-xs font-medium text-[#545454]">{comparisonText}</span>
+            <span className="text-xs font-medium text-ink-muted">{comparisonText}</span>
           </div>
         </div>
 
@@ -58,7 +58,7 @@ export const SalesOverviewCard: React.FC<SalesOverviewCardProps> = ({
           value={dateRange}
           onChange={(e) => onDateRangeChange(e.target.value as DateRangeKey)}
           aria-label="Select sales date range"
-          className="h-9 rounded-xl border border-[#EBEBEB] bg-[#F7F7F7] px-3 text-xs font-semibold text-[#242424] transition-colors hover:border-[#3AA08B] focus:border-[#3BA38B] focus:outline-none"
+          className="h-9 rounded-xl border border-line bg-surface px-3 text-xs font-semibold text-ink transition-colors hover:border-brand focus:border-brand focus:outline-none"
         >
           <option value="7d">Last 7 Days</option>
           <option value="30d">Last 30 Days</option>
@@ -70,9 +70,9 @@ export const SalesOverviewCard: React.FC<SalesOverviewCardProps> = ({
       {/* Area Chart */}
       <div className="mt-5 h-[280px] w-full flex-1">
         {loading ? (
-          <div className="h-full w-full animate-pulse rounded-xl bg-[#F7F7F7]" />
+          <div className="h-full w-full animate-pulse rounded-xl bg-surface" />
         ) : data.length === 0 ? (
-          <div className="flex h-full items-center justify-center rounded-xl bg-[#F7F7F7] text-sm text-[#545454]">
+          <div className="flex h-full items-center justify-center rounded-xl bg-surface text-sm text-ink-muted">
             No sales data available for this period.
           </div>
         ) : (
@@ -83,39 +83,39 @@ export const SalesOverviewCard: React.FC<SalesOverviewCardProps> = ({
             >
               <defs>
                 <linearGradient id="hopkidSalesArea" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#3BA38B" stopOpacity={0.35} />
-                  <stop offset="65%" stopColor="#3AA08B" stopOpacity={0.12} />
-                  <stop offset="95%" stopColor="#EBF7F4" stopOpacity={0.02} />
+                  <stop offset="5%" stopColor="var(--color-brand)" stopOpacity={0.35} />
+                  <stop offset="65%" stopColor="var(--color-brand)" stopOpacity={0.12} />
+                  <stop offset="95%" stopColor="var(--color-mint)" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
               <CartesianGrid
                 strokeDasharray="4 4"
                 vertical={false}
-                stroke="#EBEBEB"
+                stroke="var(--color-line)"
               />
               <XAxis
                 dataKey="date"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: '#545454', fontSize: 12, fontWeight: 500 }}
+                tick={{ fill: 'var(--color-ink-muted)', fontSize: 12, fontWeight: 500 }}
                 dy={8}
               />
               <YAxis
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={formatYAxis}
-                tick={{ fill: '#545454', fontSize: 12, fontWeight: 500 }}
+                tick={{ fill: 'var(--color-ink-muted)', fontSize: 12, fontWeight: 500 }}
               />
               <Tooltip
                 contentStyle={{
                   backgroundColor: '#FFFFFF',
-                  borderColor: '#EBEBEB',
+                  borderColor: 'var(--color-line)',
                   borderRadius: '14px',
-                  boxShadow: '0 10px 25px -5px rgba(59, 163, 139, 0.15)',
+                  boxShadow: '0 10px 25px -5px rgba(60, 159, 137, 0.15)',
                   padding: '10px 14px',
                 }}
                 labelStyle={{
-                  color: '#242424',
+                  color: 'var(--color-ink)',
                   fontWeight: 700,
                   marginBottom: '4px',
                   fontSize: '12px',
@@ -128,13 +128,13 @@ export const SalesOverviewCard: React.FC<SalesOverviewCardProps> = ({
               <Area
                 type="monotone"
                 dataKey="sales"
-                stroke="#3BA38B"
+                stroke="var(--color-brand)"
                 strokeWidth={3}
                 fillOpacity={1}
                 fill="url(#hopkidSalesArea)"
                 activeDot={{
                   r: 6,
-                  fill: '#3BA38B',
+                  fill: 'var(--color-brand)',
                   stroke: '#FFFFFF',
                   strokeWidth: 2,
                 }}

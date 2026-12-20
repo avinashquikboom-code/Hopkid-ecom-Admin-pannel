@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { TopHeader } from './TopHeader';
@@ -24,8 +24,15 @@ export const AdminLayout: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileOpen]);
+
   return (
-    <div className="flex min-h-screen bg-[#F7F7F7] text-[#242424]">
+    <div className="flex min-h-screen overflow-x-hidden bg-surface text-ink">
       <Sidebar
         desktopOpen={desktopOpen}
         onToggleDesktop={toggleSidebar}

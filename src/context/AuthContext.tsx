@@ -1,5 +1,12 @@
-import React, { createContext, useContext, useState } from 'react';
-import { setAccessToken } from '../services/apiClient';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import {
+  getAccessToken,
+  SESSION_EXPIRED_EVENT,
+  SESSION_EXPIRED_NOTICE_KEY,
+  setAccessToken,
+  setRefreshToken,
+} from '../services/apiClient';
+import { validateIdentifier, validatePassword } from '../utils/authValidation';
 import { ecommerceAdminApi } from '../services/ecommerceAdminApi';
 
 interface AdminUser {
@@ -7,12 +14,16 @@ interface AdminUser {
   name: string;
   email: string;
   role: string;
+  permissions?: string[];
 }
 
 interface AdminAuthContextValue {
   admin: AdminUser | null;
+  permissions: string[];
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  hasPermission: (perm?: string) => boolean;
+  refreshPermissions: () => Promise<void>;
+  login: (identifier: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   logout: () => void;
 }
 
@@ -33,26 +44,72 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({
     return null;
   });
 
-  const login = async (email: string, password: string) => {
-    if (!email.trim() || !email.includes('@')) {
-      return { ok: false, error: 'Please enter a valid admin email address.' };
+  const refreshPermissions = useCallback(async () => {
+    if (!getAccessToken()) return;
+    try {
+      const res = await ecommerceAdminApi.getMyPermissions();
+      setAdmin((prev) => {
+        if (!prev) return prev;
+        const next = { ...prev, role: res.data.role, permissions: res.data.permissions };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        return next;
+      });
+    } catch {
+      // ignore transient refresh failure
     }
-    if (password.length < 6) {
-      return { ok: false, error: 'Password must be at least 6 characters.' };
+  }, []);
+
+  useEffect(() => {
+    const onExpired = () => {
+      setAdmin(null);
+      setAccessToken(null);
+      setRefreshToken(null);
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // ignore
+      }
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    if (admin && getAccessToken()) {
+      void refreshPermissions();
     }
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+  }, []);
+
+  const hasPermission = useCallback(
+    (perm?: string) => {
+      if (!perm) return true;
+      if (!admin) return false;
+      if (admin.role === 'SUPER_ADMIN') return true;
+      return (admin.permissions || []).includes(perm);
+    },
+    [admin]
+  );
+
+  const login = async (identifier: string, password: string) => {
+    const invalid = validateIdentifier(identifier) ?? validatePassword(password);
+    if (invalid) return { ok: false, error: invalid };
 
     try {
-      const res = await ecommerceAdminApi.login(email.trim(), password);
-      const { accessToken, user } = res.data;
+      const res = await ecommerceAdminApi.login(identifier.trim(), password);
+      const { accessToken, refreshToken, user } = res.data;
       setAccessToken(accessToken);
+      if (refreshToken) setRefreshToken(refreshToken);
       const adminUser: AdminUser = {
         id: user.id,
         name: user.fullName,
         email: user.email,
         role: user.role,
+        permissions: (user as any).permissions || [],
       };
       setAdmin(adminUser);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(adminUser));
+      try {
+        sessionStorage.removeItem(SESSION_EXPIRED_NOTICE_KEY);
+      } catch {
+        // ignore
+      }
       return { ok: true };
     } catch (err) {
       return {
@@ -65,6 +122,7 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const logout = () => {
     setAdmin(null);
     setAccessToken(null);
+    setRefreshToken(null);
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -74,7 +132,15 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   return (
     <AdminAuthContext.Provider
-      value={{ admin, isAuthenticated: Boolean(admin), login, logout }}
+      value={{
+        admin,
+        permissions: admin?.permissions || [],
+        isAuthenticated: Boolean(admin),
+        hasPermission,
+        refreshPermissions,
+        login,
+        logout,
+      }}
     >
       {children}
     </AdminAuthContext.Provider>

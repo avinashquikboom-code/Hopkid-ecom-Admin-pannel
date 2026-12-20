@@ -1,0 +1,27 @@
+/* Hopkid brand colours: the single source of truth, shared by the website and admin panel.
+   `static` keeps every variable available to inline styles and charts. */
+@theme static {
+  --color-brand: #3C9F89;
+  --color-brand-dark: #168F7D;
+  --color-brand-darker: #117867;
+  --color-mint: #E8F5F1;
+  --color-mint-strong: #D1EBE4;
+  --color-surface: #F7FAF9;
+  --color-ink: #202124;
+  --color-ink-muted: #6B7280;
+  --color-line: #EBEBEB;
+  --color-sunshine: #FABF14;
+  --color-berry: #A7144C;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--color-brand);
+  }
+}

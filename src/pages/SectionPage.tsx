@@ -12,31 +12,31 @@ export const SectionPage: React.FC<SectionPageProps> = ({ title, description }) 
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EBEBEB] bg-white p-6 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white p-6 shadow-sm">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF7F4] px-3 py-1 text-xs font-bold text-[#3BA38B]">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1 text-xs font-bold text-brand">
             <HopkidIcon name="sparkles" className="h-3.5 w-3.5" />
             Hopkid Admin Module
           </div>
-          <h1 className="mt-2.5 text-2xl font-extrabold text-[#242424]">{title}</h1>
-          <p className="mt-1 text-sm text-[#545454]">{description}</p>
+          <h1 className="mt-2.5 text-2xl font-extrabold text-ink sm:text-3xl">{title}</h1>
+          <p className="mt-1 text-sm text-ink-muted">{description}</p>
         </div>
 
         <button
           type="button"
           onClick={() => navigate('/')}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#3BA38B] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#057A70]"
+          className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-brand-dark"
         >
           <HopkidIcon name="arrowLeft" className="h-4 w-4" />
           Back to Dashboard
         </button>
       </div>
 
-      <div className="rounded-2xl border border-dashed border-[#D7EFE9] bg-[#EBF7F4]/40 p-10 text-center">
-        <p className="text-sm font-semibold text-[#242424]">
+      <div className="rounded-2xl border border-dashed border-mint-strong bg-mint/40 p-10 text-center">
+        <p className="text-sm font-semibold text-ink">
           {title} workspace is ready for backend API wiring.
         </p>
-        <p className="mt-1 text-xs text-[#545454]">
+        <p className="mt-1 text-xs text-ink-muted">
           Navigation and routing are active. Use the sidebar or Quick Actions to
           switch between modules.
         </p>

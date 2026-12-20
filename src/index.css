@@ -1,32 +1,42 @@
 @import "tailwindcss";
-@import "./styles/brand-tokens.css";
-@import "./styles/hopkid-typography.css";
+@import "./design-system/index.css";
 
 @theme {
   --font-sans: 'Inter', sans-serif;
   --font-brand: 'Fredoka', sans-serif;
   --font-body: 'Inter', sans-serif;
-  --color-brand-primary: #3BA38B;
-  --color-brand-secondary: #057A70;
-  --color-brand-accent: #FABF14;
-  --color-brand-berry: #A7144C;
-  --color-mint-bg: #EBF7F4;
-  --color-peach-pastel: #FFE4D4;
-  --color-lemon-pastel: #F1F3CD;
-  --color-periwinkle-pastel: #CECAF5;
-  --color-main-bg: #F7F7F7;
-  --color-text-primary: #242424;
-  --color-text-secondary: #545454;
-  --color-card-border: #EBEBEB;
+  /* No separate monospace face: codes, SKUs and logs use the brand body font */
+  --font-mono: 'Inter', sans-serif;
 }
 
 @layer base {
   html, body {
     font-family: var(--font-body);
-    background-color: var(--background-primary);
-    color: var(--text-primary);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
     margin: 0;
     padding: 0;
+  }
+
+  /* Keep digits aligned where font-mono was used for IDs and codes */
+  .font-mono,
+  code,
+  pre {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@theme {
+  --animate-auth-in: authIn 0.45s ease-out both;
+  --animate-auth-drift: authDrift 12s ease-in-out infinite;
+
+  @keyframes authIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes authDrift {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(14px, -18px); }
   }
 }
 
@@ -39,11 +49,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(59, 163, 139, 0.25);
+  background: rgba(60, 159, 137, 0.25);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(59, 163, 139, 0.45);
+  background: rgba(60, 159, 137, 0.45);
 }
 
 .sidebar-scroll::-webkit-scrollbar-thumb {

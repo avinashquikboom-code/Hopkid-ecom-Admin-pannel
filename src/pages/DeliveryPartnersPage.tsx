@@ -53,25 +53,25 @@ export const DeliveryPartnersPage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EBEBEB] bg-white p-5 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white p-5 shadow-sm">
         <div>
-          <h1 className="text-xl font-extrabold text-[#242424]">
+          <h1 className="text-2xl font-extrabold text-ink sm:text-3xl">
             Delivery Partners Management
           </h1>
-          <p className="mt-1 text-xs font-medium text-[#545454]">
+          <p className="mt-1 text-xs font-medium text-ink-muted">
             Manage partner accounts, document verification, availability, earnings, and attendance.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF7F4] px-3 py-1.5 text-xs font-bold text-[#3BA38B]">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1.5 text-xs font-bold text-brand">
           <HopkidIcon name="orders" className="h-4 w-4" />
           {partners.filter((p) => p.online).length} Online Now
         </span>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-[#EBEBEB] bg-white p-5 shadow-sm">
+      <div className="overflow-x-auto rounded-2xl border border-line bg-white p-5 shadow-sm">
         <table className="w-full min-w-[680px] border-collapse text-left">
           <thead>
-            <tr className="border-b border-[#EBEBEB] text-[11.5px] font-bold uppercase text-[#545454]">
+            <tr className="border-b border-line text-[11px] font-bold uppercase text-ink-muted">
               <th className="pb-3 pr-3">Partner</th>
               <th className="pb-3 pr-3">Availability</th>
               <th className="pb-3 pr-3">Verification</th>
@@ -81,14 +81,14 @@ export const DeliveryPartnersPage: React.FC = () => {
               <th className="pb-3 text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EBEBEB] text-sm">
+          <tbody className="divide-y divide-line text-sm">
             {partners.map((p) => (
-              <tr key={p.id} className="hover:bg-[#F7F7F7]">
+              <tr key={p.id} className="hover:bg-surface">
                 <td className="py-3.5 pr-3">
-                  <p className="font-bold text-[#242424]">
-                    {p.name} <span className="text-xs text-[#3BA38B]">({p.id})</span>
+                  <p className="font-bold text-ink">
+                    {p.name} <span className="text-xs text-brand">({p.id})</span>
                   </p>
-                  <p className="text-xs text-[#545454]">
+                  <p className="text-xs text-ink-muted">
                     {p.mobile} • {p.city}
                   </p>
                 </td>
@@ -97,7 +97,7 @@ export const DeliveryPartnersPage: React.FC = () => {
                     className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                       p.online
                         ? 'bg-[#E7F8EA] text-[#15803D]'
-                        : 'bg-[#F8F8F8] text-[#545454]'
+                        : 'bg-surface text-ink-muted'
                     }`}
                   >
                     {p.online ? 'Online' : 'Offline'}
@@ -107,25 +107,25 @@ export const DeliveryPartnersPage: React.FC = () => {
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                       p.status === 'Verified'
-                        ? 'bg-[#EBF7F4] text-[#057A70]'
-                        : 'bg-[#F1F3CD] text-[#242424]'
+                        ? 'bg-mint text-brand-dark'
+                        : 'bg-[#F1F3CD] text-ink'
                     }`}
                   >
                     {p.status}
                   </span>
                 </td>
                 <td className="py-3.5 pr-3 font-bold">{p.deliveriesToday} orders</td>
-                <td className="py-3.5 pr-3 font-extrabold text-[#242424]">
+                <td className="py-3.5 pr-3 font-extrabold text-ink">
                   {p.earningsMonth}
                 </td>
-                <td className="py-3.5 pr-3 text-xs text-[#545454]">
+                <td className="py-3.5 pr-3 text-xs text-ink-muted">
                   {p.attendance}
                 </td>
                 <td className="py-3.5 text-right">
                   <button
                     type="button"
                     onClick={() => toggleVerify(p.id)}
-                    className="rounded-xl bg-[#3BA38B] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#057A70]"
+                    className="rounded-xl bg-brand px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-dark"
                   >
                     {p.status === 'Verified' ? 'Revoke' : 'Approve Docs'}
                   </button>

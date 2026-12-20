@@ -19,25 +19,25 @@ export const TodayGlanceCard: React.FC<TodayGlanceCardProps> = ({
   loading,
 }) => {
   return (
-    <section className="flex h-full flex-col rounded-2xl border border-[#EBEBEB] bg-white p-5 shadow-sm">
+    <section className="flex h-full flex-col rounded-2xl border border-line bg-white p-5 shadow-sm">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-[17px] font-bold text-[#242424]">Today at a Glance</h2>
+        <h2 className="text-base font-bold text-ink">Today at a Glance</h2>
         <span className="rounded-full bg-[#E7F8EA] px-2.5 py-0.5 text-[11px] font-bold text-[#16A34A]">
           Updated just now
         </span>
       </div>
 
       {loading ? (
-        <div className="h-[200px] animate-pulse rounded-xl bg-[#F7F7F7]" />
+        <div className="h-[200px] animate-pulse rounded-xl bg-surface" />
       ) : (
         <div className="grid flex-1 grid-cols-2 gap-3.5">
           {stats.map((stat) => (
             <div
               key={stat.id}
-              className={`flex flex-col justify-between rounded-2xl border border-[#EBEBEB]/70 p-4 transition-transform duration-200 hover:-translate-y-0.5 ${stat.bgClass}`}
+              className={`flex flex-col justify-between rounded-2xl border border-line/70 p-4 transition-transform duration-200 hover:-translate-y-0.5 ${stat.bgClass}`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#545454]">
+                <span className="text-xs font-semibold text-ink-muted">
                   {stat.label}
                 </span>
                 <div
@@ -49,7 +49,7 @@ export const TodayGlanceCard: React.FC<TodayGlanceCardProps> = ({
                   />
                 </div>
               </div>
-              <p className="mt-3 text-2xl font-extrabold tracking-tight text-[#242424]">
+              <p className="mt-3 text-2xl font-extrabold tracking-tight text-ink">
                 {stat.value}
               </p>
             </div>
