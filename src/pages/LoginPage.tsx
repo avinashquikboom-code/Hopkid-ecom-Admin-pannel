@@ -3,14 +3,12 @@ import { Navigate } from 'react-router-dom';
 import { RiShieldCheckLine } from '@remixicon/react';
 import { AccessHelp } from '../components/auth/AccessHelp';
 import { AuthLayout } from '../components/auth/AuthLayout';
-import { AuthTabs, type AuthView } from '../components/auth/AuthTabs';
 import { LoginForm } from '../components/auth/LoginForm';
-import { SocialLogin } from '../components/auth/SocialLogin';
 import { useAdminAuth } from '../context/AuthContext';
 
 export const LoginPage: React.FC = () => {
   const { isAuthenticated } = useAdminAuth();
-  const [view, setView] = useState<AuthView>('login');
+  const [view, setView] = useState<'login' | 'forgot'>('login');
 
   if (isAuthenticated) {
     return <Navigate to="/" replace />;
@@ -29,15 +27,11 @@ export const LoginPage: React.FC = () => {
         </p>
       </header>
 
-      <AuthTabs active={view} onChange={setView} />
-
-      <div className="mt-6">
-        {/* Kept mounted so typed values and server errors survive a tab switch */}
+      <div className="mt-2">
         <div hidden={view !== 'login'} className="motion-safe:animate-auth-in">
           <LoginForm onForgotPassword={() => setView('forgot')} />
-          <SocialLogin />
         </div>
-        {view !== 'login' && <AccessHelp type={view} onBack={backToLogin} />}
+        {view === 'forgot' && <AccessHelp type="forgot" onBack={backToLogin} />}
       </div>
 
       <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-xs font-medium text-ink-muted">
