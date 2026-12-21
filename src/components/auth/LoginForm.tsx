@@ -83,7 +83,7 @@ export const LoginForm: React.FC<{ onForgotPassword: () => void }> = ({ onForgot
 
       <div>
         <label htmlFor="identifier" className="mb-2 block text-sm font-bold text-ink">
-          Mobile Number / Email
+          Username / Email
         </label>
         <div className="relative">
           <RiUser3Line className={iconClass} aria-hidden />
@@ -96,7 +96,7 @@ export const LoginForm: React.FC<{ onForgotPassword: () => void }> = ({ onForgot
             disabled={loading}
             value={identifier}
             onChange={(e) => setIdentifier(e.target.value)}
-            placeholder="Enter mobile number or email"
+            placeholder="Enter username or email"
             aria-invalid={Boolean(identifierError)}
             aria-describedby={identifierError ? 'identifier-error' : undefined}
             className={`${inputClass} pr-4 ${identifierError ? badClass : okClass}`}

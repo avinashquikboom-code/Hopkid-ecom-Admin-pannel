@@ -1,6 +1,6 @@
 const API_BASE =
   (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ||
-  'https://api.hopkid.hariharibol.com/api/v1';
+  (import.meta.env.DEV ? '/api/v1' : 'https://api.hopkid.hariharibol.com/api/v1');
 
 const TOKEN_KEY = 'hopkid_admin_access_token';
 const REFRESH_KEY = 'hopkid_admin_refresh_token';
