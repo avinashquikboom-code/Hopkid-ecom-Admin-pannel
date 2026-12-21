@@ -64,7 +64,7 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 const apiOrigin = () =>
-  (import.meta.env.VITE_API_URL || 'http://localhost:5004/api/v1').replace(/\/api\/v1\/?$/, '');
+  (import.meta.env.VITE_API_URL || 'https://api.hopkid.hariharibol.com/api/v1').replace(/\/api\/v1\/?$/, '');
 
 const resolveImg = (url?: string | null) => {
   if (!url) return '';
