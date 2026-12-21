@@ -70,7 +70,7 @@ export const ecommerceAdminApi = {
       `/admin/ecommerce/orders/${encodeURIComponent(id)}/invoice`
     ),
   getOrdersExportUrl: (params = '') => {
-    const base = (import.meta.env.VITE_API_URL || 'http://localhost:5004/api/v1').replace(/\/$/, '');
+    const base = (import.meta.env.VITE_API_URL || 'https://api.hopkid.hariharibol.com/api/v1').replace(/\/$/, '');
     return `${base}/admin/ecommerce/orders/export${params ? `?${params}` : ''}`;
   },
   updateOrderStatus: (
@@ -318,7 +318,7 @@ export const ecommerceAdminApi = {
       }
     });
     const qs = sp.toString();
-    const base = (import.meta.env.VITE_API_URL || 'http://localhost:5004/api/v1').replace(/\/$/, '');
+    const base = (import.meta.env.VITE_API_URL || 'https://api.hopkid.hariharibol.com/api/v1').replace(/\/$/, '');
     return `${base}/admin/ecommerce/audit-logs/export${qs ? `?${qs}` : ''}`;
   },
 

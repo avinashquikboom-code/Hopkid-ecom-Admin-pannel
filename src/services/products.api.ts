@@ -42,7 +42,7 @@ export const productsApi = {
       body: JSON.stringify({ ids }),
     }),
   exportUrl: (params: Record<string, string | number | undefined> = {}) => {
-    const base = (import.meta.env.VITE_API_URL || 'http://localhost:5004/api/v1').replace(/\/$/, '');
+    const base = (import.meta.env.VITE_API_URL || 'https://api.hopkid.hariharibol.com/api/v1').replace(/\/$/, '');
     return `${base}/admin/products/export${buildQs(params)}`;
   },
 

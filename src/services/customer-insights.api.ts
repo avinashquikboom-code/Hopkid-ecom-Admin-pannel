@@ -10,7 +10,7 @@ const buildQs = (params: Record<string, string | number | undefined>) => {
   return s ? `?${s}` : '';
 };
 
-const apiBase = () => (import.meta.env.VITE_API_URL || 'http://localhost:5004/api/v1').replace(/\/$/, '');
+const apiBase = () => (import.meta.env.VITE_API_URL || 'https://api.hopkid.hariharibol.com/api/v1').replace(/\/$/, '');
 
 export const customerInsightsApi = {
   overview: (params: Record<string, string | number | undefined> = {}) =>
