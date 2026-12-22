@@ -20,6 +20,7 @@ import {
 import { bannersApi } from '../api/banners.api';
 import { resolveMediaUrl } from '@/shared/lib/media';
 import { BannerList } from '../components/BannerList';
+import { toDateTimeInput } from '@/shared/lib/dateRange';
 
 const PLACEMENTS = [
   { value: 'HOME_HERO', label: 'Homepage Hero Slider' },
@@ -160,8 +161,8 @@ export const BannersPage: React.FC = () => {
     setRedirectType(b.redirectType || 'URL');
     setLinkUrl(b.linkUrl || '');
     setPriority(String(b.priority ?? 0));
-    setStartsAt(b.startsAt ? new Date(b.startsAt).toISOString().slice(0, 16) : '');
-    setEndsAt(b.endsAt ? new Date(b.endsAt).toISOString().slice(0, 16) : '');
+    setStartsAt(toDateTimeInput(b.startsAt));
+    setEndsAt(toDateTimeInput(b.endsAt));
     setWebsiteVisible(b.websiteVisible !== false);
     setAppVisible(b.appVisible !== false);
     setAutoPublish(b.autoPublish !== false);

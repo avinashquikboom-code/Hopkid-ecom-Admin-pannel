@@ -566,6 +566,15 @@ export const ProductsPage: React.FC = () => {
     }
   };
 
+  const openDetail = async (id: string) => {
+    try {
+      const res = await productsApi.get(id);
+      setDetailProduct(res.data);
+    } catch (err) {
+      showToast('error', err instanceof Error ? err.message : 'Failed to load the product');
+    }
+  };
+
   const handleDuplicate = async (id: string) => {
     try {
       await productsApi.duplicate(id);
@@ -806,7 +815,7 @@ export const ProductsPage: React.FC = () => {
         selectedIds={selectedIds}
         setSelectedIds={setSelectedIds}
         loading={loading}
-        setDetailProduct={setDetailProduct}
+        openDetail={openDetail}
         canUpdate={canUpdate}
         openEditEditor={openEditEditor}
         canCreate={canCreate}

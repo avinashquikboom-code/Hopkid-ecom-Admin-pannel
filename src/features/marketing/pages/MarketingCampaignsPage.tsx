@@ -19,6 +19,8 @@ import {
 import { campaignsApi } from '../api/campaigns.api';
 import { resolveMediaUrl } from '@/shared/lib/media';
 import { CampaignList } from '../components/CampaignList';
+import { toDateTimeInput } from '@/shared/lib/dateRange';
+import { toPlatformChoice, toPlatforms } from '../lib/marketing-campaigns';
 
 const CAMPAIGN_TYPES = [
   { value: 'HOMEPAGE_BANNER', label: 'Homepage Banner' },
@@ -87,7 +89,7 @@ export const MarketingCampaignsPage: React.FC = () => {
   const [destinationType, setDestinationType] = useState('WEBSITE_URL');
   const [destinationUrl, setDestinationUrl] = useState('');
   const [internalRoute, setInternalRoute] = useState('');
-  const [platforms, setPlatforms] = useState<string[]>(['BOTH']);
+  const [platform, setPlatform] = useState('BOTH');
   const [audienceType, setAudienceType] = useState('ALL_CUSTOMERS');
   const [startAt, setStartAt] = useState('');
   const [endAt, setEndAt] = useState('');
@@ -142,7 +144,7 @@ export const MarketingCampaignsPage: React.FC = () => {
     setDestinationType('WEBSITE_URL');
     setDestinationUrl('');
     setInternalRoute('');
-    setPlatforms(['BOTH']);
+    setPlatform('BOTH');
     setAudienceType('ALL_CUSTOMERS');
     setStartAt('');
     setEndAt('');
@@ -164,10 +166,10 @@ export const MarketingCampaignsPage: React.FC = () => {
     setDestinationType(c.destinationType || 'WEBSITE_URL');
     setDestinationUrl(c.destinationUrl || '');
     setInternalRoute(c.internalRoute || '');
-    setPlatforms((c.platforms || []).map((p: any) => p.platform) || ['BOTH']);
+    setPlatform(toPlatformChoice(c.platforms));
     setAudienceType(c.audiences?.[0]?.audienceType || 'ALL_CUSTOMERS');
-    setStartAt(c.startAt ? new Date(c.startAt).toISOString().slice(0, 16) : '');
-    setEndAt(c.endAt ? new Date(c.endAt).toISOString().slice(0, 16) : '');
+    setStartAt(toDateTimeInput(c.startAt));
+    setEndAt(toDateTimeInput(c.endAt));
     setTimezone(c.timezone || 'Asia/Kolkata');
     setPriority(String(c.priority ?? 0));
     setDisplayOrder(String(c.displayOrder ?? 0));
@@ -215,7 +217,7 @@ export const MarketingCampaignsPage: React.FC = () => {
         destinationType,
         destinationUrl: destinationUrl.trim() || null,
         internalRoute: internalRoute.trim() || null,
-        platforms: platforms.length ? platforms : ['BOTH'],
+        platforms: toPlatforms(platform),
         audienceType,
         startAt: startAt ? new Date(startAt).toISOString() : null,
         endAt: endAt ? new Date(endAt).toISOString() : null,
@@ -645,9 +647,9 @@ export const MarketingCampaignsPage: React.FC = () => {
                     <button
                       key={p}
                       type="button"
-                      onClick={() => setPlatforms([p])}
+                      onClick={() => setPlatform(p)}
                       className={`rounded-xl border px-3 py-1.5 font-bold ${
-                        platforms.includes(p)
+                        platform === p
                           ? 'border-brand bg-mint text-brand-dark'
                           : 'border-line text-ink-muted'
                       }`}

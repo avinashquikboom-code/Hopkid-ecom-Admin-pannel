@@ -16,6 +16,7 @@ import { brandsApi } from '@/features/categories/api/brands.api';
 import { CouponTable } from '../components/CouponTable';
 import { CouponDetailDrawer } from '../components/CouponDetailDrawer';
 import { STATUS_BADGE } from '../lib/coupons';
+import { toDateTimeInput } from '@/shared/lib/dateRange';
 
 const DISCOUNT_TYPES = [
   { value: 'PERCENTAGE', label: 'Percentage Discount (%)' },
@@ -169,8 +170,8 @@ export const CouponsPage: React.FC = () => {
     setOneTimeUse(false);
     setIsStackable(false);
     setPriority('0');
-    setStartsAt(now.toISOString().slice(0, 16));
-    setEndsAt(nextMonth.toISOString().slice(0, 16));
+    setStartsAt(toDateTimeInput(now));
+    setEndsAt(toDateTimeInput(nextMonth));
     setChannels(['ECOM_WEB', 'ECOM_APP', 'POS']);
     setDrawerOpen(true);
   };
@@ -211,8 +212,8 @@ export const CouponsPage: React.FC = () => {
     setOneTimeUse(Boolean(c.oneTimeUse));
     setIsStackable(Boolean(c.isStackable));
     setPriority(String(c.priority ?? 0));
-    setStartsAt(c.startsAt ? new Date(c.startsAt).toISOString().slice(0, 16) : '');
-    setEndsAt(c.endsAt ? new Date(c.endsAt).toISOString().slice(0, 16) : '');
+    setStartsAt(toDateTimeInput(c.startsAt));
+    setEndsAt(toDateTimeInput(c.endsAt));
     setChannels(c.channels?.length ? c.channels : ['ECOM_WEB', 'ECOM_APP', 'POS']);
     setDrawerOpen(true);
   };

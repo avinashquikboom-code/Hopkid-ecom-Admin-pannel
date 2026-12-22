@@ -1,13 +1,12 @@
 import React from 'react';
 import { RiEyeLine, RiEditLine, RiFileCopyLine, RiArchiveLine, RiBox3Line } from '@remixicon/react';
-import { productsApi } from '../api/products.api';
 
 interface ProductTableProps {
   products: any[];
   selectedIds: Record<string, boolean>;
   setSelectedIds: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   loading: boolean;
-  setDetailProduct: React.Dispatch<any>;
+  openDetail: (id: string) => Promise<void>;
   canUpdate: boolean;
   openEditEditor: (id: string) => Promise<void>;
   canCreate: boolean;
@@ -21,7 +20,7 @@ export const ProductTable: React.FC<ProductTableProps> = ({
   selectedIds,
   setSelectedIds,
   loading,
-  setDetailProduct,
+  openDetail,
   canUpdate,
   openEditEditor,
   canCreate,
@@ -142,7 +141,7 @@ export const ProductTable: React.FC<ProductTableProps> = ({
                     <div className="inline-flex gap-1">
                       <button
                         type="button"
-                        onClick={() => productsApi.get(p.id).then((r) => setDetailProduct(r.data))}
+                        onClick={() => void openDetail(p.id)}
                         title="View Details"
                         className="cursor-pointer rounded-lg border border-line p-1.5 hover:border-brand"
                       >
