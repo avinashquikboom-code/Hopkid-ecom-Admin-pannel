@@ -1,6 +1,5 @@
 import React from 'react';
 import { RiCloseLine, RiUploadCloud2Line } from '@remixicon/react';
-import { brandsApi } from '../api/brands.api';
 
 interface BrandDrawerProps {
   setBrandDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -8,7 +7,7 @@ interface BrandDrawerProps {
   editingBrand: any;
   brandForm: any;
   setBrandForm: React.Dispatch<any>;
-  loadBrands: () => Promise<void>;
+  handleUpload: (file: File) => Promise<void>;
   saving: boolean;
 }
 
@@ -18,7 +17,7 @@ export const BrandDrawer: React.FC<BrandDrawerProps> = ({
   editingBrand,
   brandForm,
   setBrandForm,
-  loadBrands,
+  handleUpload,
   saving,
 }) => (
   <div
@@ -110,12 +109,9 @@ export const BrandDrawer: React.FC<BrandDrawerProps> = ({
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={async (e) => {
+                  onChange={(e) => {
                     const file = e.target.files?.[0];
-                    if (!file) return;
-                    const res = await brandsApi.uploadLogo(editingBrand.id, file);
-                    setBrandForm((p: any) => ({ ...p, logoUrl: res.data.logoUrl }));
-                    await loadBrands();
+                    if (file) void handleUpload(file);
                   }}
                 />
               </label>

@@ -251,6 +251,21 @@ export const MarketingNotificationsPage: React.FC = () => {
     }
   };
 
+  const handleRowAction = async (
+    action: (id: string) => Promise<unknown>,
+    id: string,
+    doneMessage: string,
+  ) => {
+    setError(null);
+    try {
+      await action(id);
+      showToast(doneMessage);
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update the notification');
+    }
+  };
+
   return (
     <div className="space-y-5">
       {toast && (
@@ -478,10 +493,11 @@ export const MarketingNotificationsPage: React.FC = () => {
                                 type="button"
                                 title="Send Now"
                                 onClick={() =>
-                                  notificationsApi.send(n.id).then(() => {
-                                    showToast('Notification dispatched');
-                                    return loadData();
-                                  })
+                                  void handleRowAction(
+                                    notificationsApi.send,
+                                    n.id,
+                                    'Notification dispatched',
+                                  )
                                 }
                                 className="rounded-lg border border-emerald-200 p-1.5 text-emerald-700 hover:bg-emerald-50"
                               >
@@ -493,10 +509,11 @@ export const MarketingNotificationsPage: React.FC = () => {
                                 type="button"
                                 title="Cancel Scheduled"
                                 onClick={() =>
-                                  notificationsApi.cancel(n.id).then(() => {
-                                    showToast('Notification cancelled');
-                                    return loadData();
-                                  })
+                                  void handleRowAction(
+                                    notificationsApi.cancel,
+                                    n.id,
+                                    'Notification cancelled',
+                                  )
                                 }
                                 className="rounded-lg border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
                               >
@@ -507,10 +524,11 @@ export const MarketingNotificationsPage: React.FC = () => {
                               type="button"
                               title="Duplicate"
                               onClick={() =>
-                                notificationsApi.duplicate(n.id).then(() => {
-                                  showToast('Notification duplicated');
-                                  return loadData();
-                                })
+                                void handleRowAction(
+                                  notificationsApi.duplicate,
+                                  n.id,
+                                  'Notification duplicated',
+                                )
                               }
                               className="rounded-lg border border-line p-1.5 hover:bg-surface"
                             >

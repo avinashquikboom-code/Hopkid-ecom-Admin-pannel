@@ -289,6 +289,44 @@ export const CategoriesPage: React.FC = () => {
     }
   };
 
+  const handleToggleCategory = async (c: any) => {
+    try {
+      await categoriesApi.updateStatus(c.id, !c.isActive);
+      await loadCategories();
+    } catch (err) {
+      showToast('error', err instanceof Error ? err.message : 'Failed to update category status');
+    }
+  };
+
+  const handleToggleBrand = async (b: any) => {
+    try {
+      await brandsApi.updateStatus(b.id, !b.isActive);
+      await loadBrands();
+    } catch (err) {
+      showToast('error', err instanceof Error ? err.message : 'Failed to update brand status');
+    }
+  };
+
+  const handleUploadCategoryImage = async (file: File) => {
+    try {
+      const res = await categoriesApi.uploadImage(editingCat.id, file);
+      setCatForm((p: any) => ({ ...p, imageUrl: res.data.imageUrl }));
+      await loadCategories();
+    } catch (err) {
+      showToast('error', err instanceof Error ? err.message : 'Failed to upload the image');
+    }
+  };
+
+  const handleUploadBrandLogo = async (file: File) => {
+    try {
+      const res = await brandsApi.uploadLogo(editingBrand.id, file);
+      setBrandForm((p: any) => ({ ...p, logoUrl: res.data.logoUrl }));
+      await loadBrands();
+    } catch (err) {
+      showToast('error', err instanceof Error ? err.message : 'Failed to upload the logo');
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -488,10 +526,7 @@ export const CategoriesPage: React.FC = () => {
                           <button
                             type="button"
                             disabled={!canUpdate}
-                            onClick={async () => {
-                              await categoriesApi.updateStatus(c.id, !c.isActive);
-                              await loadCategories();
-                            }}
+                            onClick={() => void handleToggleCategory(c)}
                             className={`cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                               c.isActive
                                 ? 'bg-emerald-50 text-emerald-700'
@@ -686,10 +721,7 @@ export const CategoriesPage: React.FC = () => {
                           <button
                             type="button"
                             disabled={!canUpdate}
-                            onClick={async () => {
-                              await brandsApi.updateStatus(b.id, !b.isActive);
-                              await loadBrands();
-                            }}
+                            onClick={() => void handleToggleBrand(b)}
                             className={`cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                               b.isActive
                                 ? 'bg-emerald-50 text-emerald-700'
@@ -778,7 +810,7 @@ export const CategoriesPage: React.FC = () => {
           catForm={catForm}
           setCatForm={setCatForm}
           allCategories={allCategories}
-          loadCategories={loadCategories}
+          handleUpload={handleUploadCategoryImage}
           saving={saving}
         />
       )}
@@ -791,7 +823,7 @@ export const CategoriesPage: React.FC = () => {
           editingBrand={editingBrand}
           brandForm={brandForm}
           setBrandForm={setBrandForm}
-          loadBrands={loadBrands}
+          handleUpload={handleUploadBrandLogo}
           saving={saving}
         />
       )}

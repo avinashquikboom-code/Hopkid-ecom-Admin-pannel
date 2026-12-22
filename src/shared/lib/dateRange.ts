@@ -73,3 +73,10 @@ export function resolveReportRange(preset: string): { startDate: string; endDate
       return { startDate: daysAgo(30), endDate: today };
   }
 }
+
+/** An instant as a `datetime-local` input shows it, in the local time that the form reads back. */
+export function toDateTimeInput(value?: string | Date | null): string {
+  if (!value) return '';
+  const date = new Date(value);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}

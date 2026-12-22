@@ -1,6 +1,5 @@
 import React from 'react';
 import { RiCloseLine, RiUploadCloud2Line } from '@remixicon/react';
-import { categoriesApi } from '../api/categories.api';
 
 interface CategoryDrawerProps {
   setCatDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -9,7 +8,7 @@ interface CategoryDrawerProps {
   catForm: any;
   setCatForm: React.Dispatch<any>;
   allCategories: any[];
-  loadCategories: () => Promise<void>;
+  handleUpload: (file: File) => Promise<void>;
   saving: boolean;
 }
 
@@ -20,7 +19,7 @@ export const CategoryDrawer: React.FC<CategoryDrawerProps> = ({
   catForm,
   setCatForm,
   allCategories,
-  loadCategories,
+  handleUpload,
   saving,
 }) => (
   <div
@@ -116,12 +115,9 @@ export const CategoryDrawer: React.FC<CategoryDrawerProps> = ({
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={async (e) => {
+                  onChange={(e) => {
                     const file = e.target.files?.[0];
-                    if (!file) return;
-                    const res = await categoriesApi.uploadImage(editingCat.id, file);
-                    setCatForm((p: any) => ({ ...p, imageUrl: res.data.imageUrl }));
-                    await loadCategories();
+                    if (file) void handleUpload(file);
                   }}
                 />
               </label>

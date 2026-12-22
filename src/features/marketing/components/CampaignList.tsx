@@ -10,7 +10,7 @@ import {
   RiPlayCircleLine,
 } from '@remixicon/react';
 import { resolveMediaUrl } from '@/shared/lib/media';
-import { STATUS_BADGE } from '../lib/marketing-campaigns';
+import { STATUS_BADGE, toPlatformChoice } from '../lib/marketing-campaigns';
 
 interface CampaignListProps {
   loading: boolean;
@@ -161,7 +161,7 @@ export const CampaignList: React.FC<CampaignListProps> = ({
                       {c.campaignType.replace(/_/g, ' ')}
                     </td>
                     <td className="px-4 py-3 font-semibold text-ink">
-                      {(c.platforms || []).map((p: any) => p.platform).join(', ') || 'BOTH'}
+                      {toPlatformChoice(c.platforms).replace(/_/g, ' ')}
                     </td>
                     <td className="px-4 py-3 text-ink-muted">
                       {(c.audiences?.[0]?.audienceType || 'ALL_CUSTOMERS').replace(/_/g, ' ')}

@@ -138,7 +138,6 @@ export const PaymentsGstSettingsPage: React.FC = () => {
     setTesting(true);
     try {
       const res = await storeSettingsApi.testPaymentGateway(activeGw.id);
-      setGateways((prev) => prev.map((g) => (g.id === res.data.gateway.id ? res.data.gateway : g)));
       showToast(res.data.ok ? 'success' : 'error', res.data.message);
     } catch (err) {
       showToast('error', err instanceof Error ? err.message : 'Gateway test failed');

@@ -44,7 +44,7 @@ export const storeSettingsApi = {
     ),
 
   testPaymentGateway: (gatewayId: string) =>
-    apiRequest<ApiEnvelope<{ ok: boolean; message: string; gateway: any }>>(
+    apiRequest<ApiEnvelope<{ ok: boolean; message: string }>>(
       `/admin/store-settings/payments/gateways/${encodeURIComponent(gatewayId)}/test`,
       { method: 'POST' },
     ),

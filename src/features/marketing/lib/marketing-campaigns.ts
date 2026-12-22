@@ -6,3 +6,13 @@ export const STATUS_BADGE: Record<string, string> = {
   EXPIRED: 'border-rose-200 bg-rose-50 text-rose-700',
   ARCHIVED: 'border-zinc-200 bg-zinc-100 text-zinc-600',
 };
+
+const ALL_PLATFORMS = ['WEBSITE', 'FLUTTER_APP'];
+
+/** The platforms a campaign runs on, as the single choice that the form offers. */
+export const toPlatformChoice = (platforms?: string[] | null): string =>
+  platforms?.length === 1 ? platforms[0] : 'BOTH';
+
+/** The platforms the API expects for a choice. It has no BOTH value. */
+export const toPlatforms = (choice: string): string[] =>
+  choice === 'BOTH' ? ALL_PLATFORMS : [choice];

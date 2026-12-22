@@ -18,6 +18,7 @@ import { StatusBadge } from '../components/StatusBadge';
 import { ConfirmActionDialog } from '../components/ConfirmActionDialog';
 import { ReturnDetailDrawer } from '../components/ReturnDetailDrawer';
 import { ReviewDetailDrawer } from '../components/ReviewDetailDrawer';
+import { REFUND_METHODS, refundMethodLabel } from '../lib/refunds';
 
 type MainTab = 'returns' | 'reviews';
 
@@ -72,7 +73,7 @@ export const ReturnsAndReviewsPage: React.FC = () => {
   const [selectedReturn, setSelectedReturn] = useState<any | null>(null);
   const [returnNote, setReturnNote] = useState('');
   const [refundAmountInput, setRefundAmountInput] = useState('');
-  const [refundMethodInput, setRefundMethodInput] = useState('MANUAL_BANK');
+  const [refundMethodInput, setRefundMethodInput] = useState(REFUND_METHODS[0].value);
   const [actionLoading, setActionLoading] = useState(false);
 
   // Reviews state
@@ -235,7 +236,7 @@ export const ReturnsAndReviewsPage: React.FC = () => {
     setActionLoading(true);
     try {
       await refundsApi.process(refund.id, {
-        manualConfirmed: refund.refundMethod !== 'GATEWAY',
+        manualConfirmed: true,
         note: 'Processed by admin',
       });
       const updated = await returnsApi.get(selectedReturn.id);
@@ -247,6 +248,22 @@ export const ReturnsAndReviewsPage: React.FC = () => {
     } finally {
       setActionLoading(false);
     }
+  };
+
+  const confirmProcessRefund = (refund: any) => {
+    const isStoreCredit = refund.refundMethod === 'STORE_CREDIT';
+    setConfirmState({
+      open: true,
+      title: isStoreCredit ? 'Add store credit?' : 'Has the money been sent?',
+      description: isStoreCredit
+        ? `₹${refund.refundAmount} will be added to the store credit of this customer.`
+        : `This only records the refund. Send ₹${refund.refundAmount} (${refundMethodLabel(refund.refundMethod)}) to the customer yourself before you confirm.`,
+      confirmLabel: isStoreCredit ? 'Add Store Credit' : 'Yes, Mark Refunded',
+      onConfirm: async () => {
+        setConfirmState(null);
+        await handleProcessRefund(refund);
+      },
+    });
   };
 
   const openReviewDrawer = async (rev: any) => {
@@ -859,7 +876,7 @@ export const ReturnsAndReviewsPage: React.FC = () => {
           runReturnAction={runReturnAction}
           setConfirmState={setConfirmState}
           canManageRefunds={canManageRefunds}
-          handleProcessRefund={handleProcessRefund}
+          confirmProcessRefund={confirmProcessRefund}
           refundAmountInput={refundAmountInput}
           setRefundAmountInput={setRefundAmountInput}
           refundMethodInput={refundMethodInput}

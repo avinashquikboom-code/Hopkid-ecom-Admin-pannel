@@ -1,6 +1,8 @@
 import React from 'react';
-import { RiCloseLine, RiTimeLine, RiTruckLine } from '@remixicon/react';
+import { RiCloseLine, RiTimeLine } from '@remixicon/react';
 import { returnsApi } from '../api/returns.api';
+import { REFUND_METHODS, refundMethodLabel } from '../lib/refunds';
+import { PickupScheduler } from './PickupScheduler';
 import { StatusBadge } from './StatusBadge';
 
 interface ReturnDetailDrawerProps {
@@ -22,7 +24,7 @@ interface ReturnDetailDrawerProps {
     } | null>
   >;
   canManageRefunds: boolean;
-  handleProcessRefund: (refund: any) => Promise<void>;
+  confirmProcessRefund: (refund: any) => void;
   refundAmountInput: string;
   setRefundAmountInput: React.Dispatch<React.SetStateAction<string>>;
   refundMethodInput: string;
@@ -40,7 +42,7 @@ export const ReturnDetailDrawer: React.FC<ReturnDetailDrawerProps> = ({
   runReturnAction,
   setConfirmState,
   canManageRefunds,
-  handleProcessRefund,
+  confirmProcessRefund,
   refundAmountInput,
   setRefundAmountInput,
   refundMethodInput,
@@ -147,21 +149,19 @@ export const ReturnDetailDrawer: React.FC<ReturnDetailDrawerProps> = ({
                 </button>
               )}
               {(selectedReturn.allowedTransitions || []).includes('PICKUP_SCHEDULED') && (
-                <button
-                  type="button"
+                <PickupScheduler
                   disabled={actionLoading}
-                  onClick={() =>
+                  onSchedule={(pickupScheduledAt) =>
                     void runReturnAction(
                       () =>
-                        returnsApi.schedulePickup(selectedReturn.id, { adminNotes: returnNote }),
+                        returnsApi.schedulePickup(selectedReturn.id, {
+                          pickupScheduledAt,
+                          adminNotes: returnNote,
+                        }),
                       'Pickup scheduled.',
                     )
                   }
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 font-semibold text-white"
-                >
-                  <RiTruckLine className="h-3.5 w-3.5" />
-                  Schedule Pickup
-                </button>
+                />
               )}
               {(selectedReturn.allowedTransitions || []).includes('RECEIVED') && (
                 <button
@@ -204,7 +204,8 @@ export const ReturnDetailDrawer: React.FC<ReturnDetailDrawerProps> = ({
                     setConfirmState({
                       open: true,
                       title: 'Reject Return Request?',
-                      description: 'This will notify the customer and close the return request.',
+                      description:
+                        'This closes the return request. Your admin note is saved as the reason, so write one first.',
                       confirmLabel: 'Reject Return',
                       danger: true,
                       onConfirm: async () => {
@@ -237,7 +238,7 @@ export const ReturnDetailDrawer: React.FC<ReturnDetailDrawerProps> = ({
                 >
                   <div>
                     <p className="font-bold text-ink">
-                      ₹{rf.refundAmount} ({rf.refundMethod})
+                      ₹{rf.refundAmount} ({refundMethodLabel(rf.refundMethod)})
                     </p>
                     <p className="font-mono text-[11px] text-ink-muted">
                       Ref: {rf.gatewayRefundId || rf.id.slice(0, 8)}
@@ -248,7 +249,7 @@ export const ReturnDetailDrawer: React.FC<ReturnDetailDrawerProps> = ({
                     {canManageRefunds && rf.status === 'PENDING' && (
                       <button
                         type="button"
-                        onClick={() => void handleProcessRefund(rf)}
+                        onClick={() => confirmProcessRefund(rf)}
                         className="cursor-pointer rounded-lg bg-brand px-2.5 py-1 font-semibold text-white"
                       >
                         Process
@@ -260,7 +261,7 @@ export const ReturnDetailDrawer: React.FC<ReturnDetailDrawerProps> = ({
             </div>
           ) : (
             canManageRefunds &&
-            ['APPROVED', 'RECEIVED', 'INSPECTED', 'COMPLETED'].includes(selectedReturn.status) && (
+            ['RECEIVED', 'INSPECTED'].includes(selectedReturn.status) && (
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <input
                   type="number"
@@ -274,10 +275,11 @@ export const ReturnDetailDrawer: React.FC<ReturnDetailDrawerProps> = ({
                   onChange={(e) => setRefundMethodInput(e.target.value)}
                   className="rounded-xl border border-line px-3 py-2"
                 >
-                  <option value="MANUAL_BANK">Manual Bank Transfer</option>
-                  <option value="MANUAL_UPI">Manual UPI</option>
-                  <option value="STORE_CREDIT">Store Credit</option>
-                  <option value="GATEWAY">Payment Gateway (Razorpay)</option>
+                  {REFUND_METHODS.map((m) => (
+                    <option key={m.value} value={m.value}>
+                      {m.label}
+                    </option>
+                  ))}
                 </select>
                 <button
                   type="button"

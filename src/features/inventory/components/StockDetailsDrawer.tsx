@@ -15,12 +15,14 @@ export const StockDetailsDrawer: React.FC<{
   const [reorderQty, setReorderQty] = useState('10');
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!row) return;
     setThreshold(String(row.lowStockThreshold ?? 5));
     setReorderQty(String(row.reorderQuantity ?? 10));
     setSavedMsg(false);
+    setError(null);
   }, [row]);
 
   if (!row) return null;
@@ -28,6 +30,7 @@ export const StockDetailsDrawer: React.FC<{
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    setError(null);
     try {
       await onSaveThreshold(
         row.id,
@@ -35,6 +38,8 @@ export const StockDetailsDrawer: React.FC<{
         Math.max(0, Number(reorderQty) || 0),
       );
       setSavedMsg(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save the threshold');
     } finally {
       setSaving(false);
     }
@@ -93,6 +98,11 @@ export const StockDetailsDrawer: React.FC<{
 
           <form onSubmit={handleSave} className="space-y-3 rounded-2xl border border-line p-4">
             <div className="font-bold text-ink">Low-Stock & Reorder Configuration</div>
+            {error && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 font-semibold text-rose-700">
+                {error}
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="mb-1 block font-semibold text-ink-muted">
