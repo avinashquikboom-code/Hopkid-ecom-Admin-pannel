@@ -11,9 +11,30 @@ export const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Please log in 
 
 export function getAccessToken(): string | null {
   try {
-    return localStorage.getItem(TOKEN_KEY);
+    const token = localStorage.getItem(TOKEN_KEY);
+    // Older builds could have written a CRM token into this panel's shared
+    // storage. CRM and ecommerce use separate tokens, even on the same origin.
+    if (token && isCrmToken(token)) {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(REFRESH_KEY);
+      localStorage.removeItem(SESSION_KEY);
+      return null;
+    }
+    return token;
   } catch {
     return null;
+  }
+}
+
+function isCrmToken(token: string): boolean {
+  try {
+    const payload = token.split('.')[1];
+    if (!payload) return false;
+    const normalized = payload.replace(/-/g, '+').replace(/_/g, '/');
+    const decoded = atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '='));
+    return JSON.parse(decoded)?.domain === 'CRM';
+  } catch {
+    return false;
   }
 }
 
