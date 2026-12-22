@@ -15,7 +15,7 @@ export const ecommerceAdminApi = {
         refreshToken: string;
         user: { id: string; email: string; fullName: string; role: string };
       }>
-    >('/auth/login', {
+    >('/auth/admin/login', {
       method: 'POST',
       body: JSON.stringify({ identifier, password, deviceName: 'Hopkid Ecom Admin Web' }),
     }),
