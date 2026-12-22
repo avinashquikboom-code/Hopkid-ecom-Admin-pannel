@@ -1,34 +1,61 @@
-# React + TypeScript + Vite
+# Hopkid ecommerce admin panel
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React, TypeScript, Vite and Tailwind. It is a browser app: all data comes from
+[Hopkid-backend](https://github.com/avinashquikboom-code/Hopkid-backend) over HTTP. The database
+schema and Prisma live in the backend, because a browser app must never hold database credentials.
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm ci
+npm run dev        # http://localhost:5173
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+In development, `/api` and `/uploads` are proxied to `VITE_BACKEND_PROXY_TARGET`, which defaults to
+the live API. To work against a local backend:
 
-# Hopkid-Admin-pannel
+```bash
+VITE_BACKEND_PROXY_TARGET=http://localhost:5005 npm run dev
+```
+
+| Variable                    | Used for                                                                  |
+| --------------------------- | ------------------------------------------------------------------------- |
+| `VITE_API_BASE_URL`         | API address built into the bundle, such as `https://api.example.com/api/v1` |
+| `VITE_BACKEND_PROXY_TARGET` | Where the dev server forwards API calls                                   |
+
+## Checks
+
+```bash
+npm run build      # type-check and production build
+npm test           # unit and route tests
+npm run lint
+npm run format
+```
+
+## Layout
+
+```
+src/
+  app/          App shell: router, route guards, sidebar entries, layout
+  features/     One folder per area of the panel (orders, products, inventory, ...)
+    <feature>/
+      api/         Calls to the backend
+      components/  Parts used only by this feature
+      lib/         Constants, types and helpers
+      pages/       Route components
+  shared/       Code used by several features
+    api/         HTTP client, session storage, query strings
+    components/  Shared UI
+    config/      Environment settings
+    lib/         Date ranges, downloads, media URLs
+    styles/      Tailwind entry and design tokens
+```
+
+- Import across folders with `@/`, for example `@/shared/api/client`.
+- To add a page, put it in its feature, add a route in `src/app/router.tsx` and an entry in
+  `src/app/navigation.ts`. Use the same permission in both.
+- Call the backend only through `apiRequest` or `apiDownload`. They add the token, renew it when it
+  expires, and turn failures into readable errors.
+- [docs/api-routes.md](docs/api-routes.md) lists every backend route the panel uses.
+
+Pushing to `main` does not deploy. The deploy workflow runs from the `production` branch.
