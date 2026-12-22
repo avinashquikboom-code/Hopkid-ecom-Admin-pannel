@@ -27,4 +27,15 @@ export const ordersApi = {
       method: 'PATCH',
       body: JSON.stringify(payload),
     }),
+
+  getAssignableBranches: () =>
+    apiRequest<
+      ApiEnvelope<Array<{ id: number; code: string; name: string; city?: string | null; type?: string }>>
+    >('/admin/ecommerce/orders/branches'),
+
+  assignStore: (id: string, payload: { branchId: number; reason?: string; force?: boolean }) =>
+    apiRequest<ApiEnvelope<any>>(`/admin/ecommerce/orders/${encodeURIComponent(id)}/assign-store`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
 };

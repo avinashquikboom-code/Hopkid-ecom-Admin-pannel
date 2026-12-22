@@ -11,6 +11,7 @@ import {
   RiCheckLine,
   RiErrorWarningLine,
   RiFileTextLine,
+  RiStore2Line,
 } from '@remixicon/react';
 import { ordersApi } from '@/features/orders/api/orders.api';
 import { saveFile } from '@/shared/lib/download';
@@ -110,6 +111,56 @@ export const OrdersPage: React.FC = () => {
   // Invoice modal
   const [invoiceModal, setInvoiceModal] = useState<{ invoice: any; order: OrderRow } | null>(null);
   const [invoiceLoading, setInvoiceLoading] = useState(false);
+
+  // Store / Branch assignment drawer
+  const [assignOrder, setAssignOrder] = useState<OrderRow | null>(null);
+  const [assignBranches, setAssignBranches] = useState<
+    Array<{ id: number; code: string; name: string; city?: string | null; type?: string }>
+  >([]);
+  const [assignBranchesLoading, setAssignBranchesLoading] = useState(false);
+  const [assignBranchId, setAssignBranchId] = useState('');
+  const [assignReason, setAssignReason] = useState('');
+  const [assignSaving, setAssignSaving] = useState(false);
+
+  const openAssignDrawer = useCallback(async (order: OrderRow) => {
+    setAssignOrder(order);
+    setAssignBranchId(order.warehouse?.id ? String(order.warehouse.id) : '');
+    setAssignReason('');
+    setAssignBranchesLoading(true);
+    try {
+      const res = await ordersApi.getAssignableBranches();
+      setAssignBranches(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      setAssignBranches([]);
+      showToast('error', err instanceof Error ? err.message : 'Failed to load active POS branches.');
+    } finally {
+      setAssignBranchesLoading(false);
+    }
+  }, []);
+
+  const handleConfirmAssign = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!assignOrder || !assignBranchId || assignSaving) return;
+    setAssignSaving(true);
+    try {
+      const res = await ordersApi.assignStore(assignOrder.id, {
+        branchId: Number(assignBranchId),
+        reason: assignReason.trim() || undefined,
+      });
+      showToast(
+        'success',
+        `Order ${assignOrder.orderNumber} assigned to ${res.data?.warehouse?.name || 'selected store'}.`,
+      );
+      setAssignOrder(null);
+      setAssignBranchId('');
+      setAssignReason('');
+      await loadOrders();
+    } catch (err) {
+      showToast('error', err instanceof Error ? err.message : 'Failed to assign store.');
+    } finally {
+      setAssignSaving(false);
+    }
+  };
 
   const showToast = (type: 'success' | 'error', text: string) => {
     setToast({ type, text });
@@ -446,12 +497,45 @@ export const OrdersPage: React.FC = () => {
         },
       }),
       columnHelper.display({
+        id: 'assignedStore',
+        header: 'Assigned Store / Branch',
+        cell: (info) => {
+          const w = info.row.original.warehouse;
+          if (!w?.name) {
+            return (
+              <span className="inline-flex rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">
+                Unassigned
+              </span>
+            );
+          }
+          return (
+            <div className="min-w-[140px]">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink">
+                <RiStore2Line className="h-3.5 w-3.5 shrink-0 text-brand" />
+                {w.name}
+              </span>
+              {w.code && <p className="text-[11px] font-mono text-ink-muted">{w.code}</p>}
+            </div>
+          );
+        },
+      }),
+      columnHelper.display({
         id: 'actions',
         header: 'Actions',
         cell: (info) => {
           const row = info.row.original;
           return (
             <div className="flex items-center justify-end gap-1.5">
+              {canUpdate && !['CANCELLED', 'DELIVERED', 'REFUNDED', 'RETURNED'].includes(row.status) && (
+                <button
+                  type="button"
+                  onClick={() => void openAssignDrawer(row)}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-brand px-2.5 py-1 text-xs font-semibold text-white hover:bg-brand-dark whitespace-nowrap"
+                >
+                  <RiStore2Line className="h-3.5 w-3.5" />
+                  {row.warehouse?.id ? 'Reassign' : 'Assign Store'}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => void openOrderDetail(row)}
@@ -473,7 +557,7 @@ export const OrdersPage: React.FC = () => {
         },
       }),
     ],
-    [orders, selectedIds, openOrderDetail],
+    [orders, selectedIds, openOrderDetail, openAssignDrawer, canUpdate],
   );
 
   const table = useReactTable({
@@ -801,6 +885,142 @@ export const OrdersPage: React.FC = () => {
       {/* Invoice View & Print Modal */}
       {invoiceModal && (
         <InvoiceDialog invoiceModal={invoiceModal} setInvoiceModal={setInvoiceModal} />
+      )}
+
+      {/* Assign Store Right-Side Drawer */}
+      {assignOrder && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/40"
+          onClick={() => !assignSaving && setAssignOrder(null)}
+        >
+          <div
+            className="flex h-full w-full max-w-md flex-col bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-line px-5 py-4">
+              <div>
+                <h2 className="font-brand text-lg font-extrabold text-ink">
+                  {assignOrder.warehouse?.id ? 'Reassign Store' : 'Assign Store'}
+                </h2>
+                <p className="text-xs font-mono font-semibold text-brand-dark">
+                  {assignOrder.orderNumber}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={assignSaving}
+                onClick={() => setAssignOrder(null)}
+                className="cursor-pointer rounded-lg p-1.5 text-ink-muted hover:bg-surface"
+              >
+                <RiCloseLine className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleConfirmAssign} className="flex flex-1 flex-col overflow-hidden">
+              <div className="flex-1 space-y-4 overflow-y-auto p-5 text-xs">
+                <div className="space-y-1.5 rounded-2xl border border-line bg-surface p-4">
+                  <div className="flex justify-between">
+                    <span className="text-ink-muted">Customer</span>
+                    <span className="font-bold text-ink">
+                      {assignOrder.customer?.fullName || 'Guest Checkout'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-ink-muted">Mobile</span>
+                    <span className="font-semibold text-ink">
+                      {assignOrder.customer?.phone || '—'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <span className="text-ink-muted shrink-0">Delivery Address</span>
+                    <span className="text-right font-medium text-ink">
+                      {[
+                        assignOrder.shippingAddress?.line1,
+                        assignOrder.shippingAddress?.city,
+                        assignOrder.shippingAddress?.state,
+                        assignOrder.shippingAddress?.postalCode,
+                      ]
+                        .filter(Boolean)
+                        .join(', ') || '—'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between border-t border-line pt-2">
+                    <span className="text-ink-muted">Order Total</span>
+                    <span className="font-extrabold text-brand-dark">
+                      {formatCurrency(assignOrder.grandTotal)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-ink-muted">Current Branch</span>
+                    <span className="font-semibold text-ink">
+                      {assignOrder.warehouse?.name
+                        ? `${assignOrder.warehouse.name}${assignOrder.warehouse.code ? ` (${assignOrder.warehouse.code})` : ''}`
+                        : 'Unassigned'}
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block font-bold text-ink">
+                    Select Active POS Branch *
+                  </label>
+                  <select
+                    required
+                    value={assignBranchId}
+                    onChange={(e) => setAssignBranchId(e.target.value)}
+                    disabled={assignBranchesLoading}
+                    className="h-11 w-full rounded-xl border border-line bg-white px-3 text-sm font-medium text-ink focus:border-brand focus:outline-none"
+                  >
+                    <option value="">
+                      {assignBranchesLoading
+                        ? 'Loading active branches...'
+                        : assignBranches.length === 0
+                        ? 'No POS-enabled branches found'
+                        : 'Choose a store/branch...'}
+                    </option>
+                    {assignBranches.map((b) => (
+                      <option key={b.id} value={String(b.id)}>
+                        {b.name} ({b.code}){b.city ? ` — ${b.city}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block font-bold text-ink">
+                    Assignment / Reassignment Note (optional)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={assignReason}
+                    onChange={(e) => setAssignReason(e.target.value)}
+                    placeholder="Reason for assigning or reassigning this order..."
+                    className="w-full rounded-xl border border-line px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 border-t border-line px-5 py-3.5">
+                <button
+                  type="button"
+                  disabled={assignSaving}
+                  onClick={() => setAssignOrder(null)}
+                  className="cursor-pointer rounded-xl border border-line px-4 py-2 text-xs font-bold text-ink hover:bg-surface"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={!assignBranchId || assignSaving}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+                >
+                  <RiCheckLine className="h-4 w-4" />
+                  {assignSaving ? 'Assigning...' : 'Confirm Assignment'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );

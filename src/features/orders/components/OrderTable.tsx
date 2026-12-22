@@ -61,14 +61,14 @@ export const OrderTable: React.FC<OrderTableProps> = ({
           {loading ? (
             Array.from({ length: 6 }).map((_, i) => (
               <tr key={i} className="animate-pulse">
-                <td colSpan={9} className="px-4 py-4">
+                <td colSpan={10} className="px-4 py-4">
                   <div className="h-4 w-full rounded bg-slate-100" />
                 </td>
               </tr>
             ))
           ) : orders.length === 0 ? (
             <tr>
-              <td colSpan={9} className="px-4 py-12 text-center">
+              <td colSpan={10} className="px-4 py-12 text-center">
                 <RiShoppingBag3Line className="mx-auto h-10 w-10 text-[#949494]" />
                 <p className="mt-2 font-brand text-base font-bold text-ink">No orders found</p>
                 <p className="mt-1 text-xs text-ink-muted">
