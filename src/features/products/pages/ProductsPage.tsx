@@ -121,20 +121,16 @@ export const ProductsPage: React.FC = () => {
   }, [searchInput]);
 
   const loadMetaOptions = useCallback(async () => {
-    try {
-      const [cRes, bRes, sRes, colRes] = await Promise.all([
-        categoriesApi.options(),
-        brandsApi.options(),
-        productsApi.listSizes(),
-        productsApi.listColors(),
-      ]);
-      setCategories(cRes.data || []);
-      setBrands(bRes.data || []);
-      setSizes(sRes.data || []);
-      setColors(colRes.data || []);
-    } catch {
-      // ignore
-    }
+    const [cRes, bRes, sRes, colRes] = await Promise.allSettled([
+      categoriesApi.options(),
+      brandsApi.options(),
+      productsApi.listSizes(true),
+      productsApi.listColors(true),
+    ]);
+    if (cRes.status === 'fulfilled') setCategories(cRes.value.data || []);
+    if (bRes.status === 'fulfilled') setBrands(bRes.value.data || []);
+    if (sRes.status === 'fulfilled') setSizes((sRes.value.data || []).filter((s: any) => s.isActive !== false));
+    if (colRes.status === 'fulfilled') setColors((colRes.value.data || []).filter((c: any) => c.isActive !== false));
   }, []);
 
   const loadCatalog = useCallback(async () => {
@@ -182,8 +178,16 @@ export const ProductsPage: React.FC = () => {
     setEditingId(null);
     setForm({
       name: '',
+      websiteDisplayName: '',
       slug: '',
-      skuPrefix: `HK-${Date.now().toString().slice(-4)}`,
+      patternCode: '',
+      sku: '',
+      itemCode: '',
+      skuPrefix: '',
+      hsnCode: '',
+      taxType: 'Exclusive',
+      gstTaxType: 'GST',
+      alertStock: '5',
       shortDescription: '',
       description: '',
       productType: 'PHYSICAL',
@@ -210,9 +214,9 @@ export const ProductsPage: React.FC = () => {
       productImages: [],
       variants: [
         {
-          sku: `HK-${Date.now().toString().slice(-6)}`,
-          size: sizes[0]?.value || 'S',
-          color: colors[0]?.value || 'Mint',
+          sku: '',
+          size: sizes[0]?.label || sizes[0]?.name || 'Free',
+          color: colors[0]?.label || colors[0]?.name || 'Default',
           sellingPrice: '499',
           mrp: '699',
           stock: '10',
@@ -222,6 +226,21 @@ export const ProductsPage: React.FC = () => {
     });
     setGalleryItems([]);
     setEditorOpen(true);
+    void productsApi
+      .nextCodes()
+      .then((res) => {
+        const c = res?.data;
+        if (!c) return;
+        setForm((prev: any) => ({
+          ...prev,
+          patternCode: c.patternCode || '',
+          sku: c.productCode || c.sku || '',
+          itemCode: c.itemCode || '',
+        }));
+      })
+      .catch(() => {
+        // Backend will still allocate canonical codes on save
+      });
   }, [categories, brands, sizes, colors]);
 
   useEffect(() => {
@@ -237,8 +256,16 @@ export const ProductsPage: React.FC = () => {
       setEditingId(p.id);
       setForm({
         name: p.name || '',
+        websiteDisplayName: p.websiteDisplayName || '',
         slug: p.slug || '',
+        patternCode: p.patternCode || '',
+        sku: p.sku || '',
+        itemCode: p.itemCode || '',
         skuPrefix: p.skuPrefix || '',
+        hsnCode: p.hsnCode || '',
+        taxType: p.taxType || 'Exclusive',
+        gstTaxType: p.gstTaxType || 'GST',
+        alertStock: String(p.alertStock ?? 5),
         shortDescription: p.shortDescription || '',
         description: p.description || '',
         productType: p.productType || 'PHYSICAL',
@@ -315,8 +342,13 @@ export const ProductsPage: React.FC = () => {
     try {
       const payload = {
         name: form.name.trim(),
+        websiteDisplayName: form.websiteDisplayName?.trim() || null,
         slug: form.slug.trim() || undefined,
         skuPrefix: form.skuPrefix.trim() || null,
+        hsnCode: form.hsnCode?.trim() || null,
+        taxType: form.taxType || 'Exclusive',
+        gstTaxType: form.gstTaxType || 'GST',
+        alertStock: Math.max(0, Number(form.alertStock ?? 5)),
         shortDescription: form.shortDescription.trim() || null,
         description: form.description.trim() || null,
         productType: form.productType,
@@ -915,6 +947,7 @@ export const ProductsPage: React.FC = () => {
           saving={saving}
           sizes={sizes}
           colors={colors}
+          onRefreshAttributes={() => void loadMetaOptions()}
           handleSaveProduct={handleSaveProduct}
         />
       )}

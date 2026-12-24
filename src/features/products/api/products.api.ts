@@ -6,6 +6,7 @@ export const productsApi = {
   list: (params: QueryParams = {}) =>
     apiRequest<ApiEnvelope<any[]>>(`/admin/products${buildQuery(params)}`),
   stats: () => apiRequest<ApiEnvelope<any>>('/admin/products/stats'),
+  nextCodes: () => apiRequest<ApiEnvelope<any>>('/admin/products/next-codes'),
   get: (id: string) => apiRequest<ApiEnvelope<any>>(`/admin/products/${encodeURIComponent(id)}`),
   create: (payload: Record<string, any>) =>
     apiRequest<ApiEnvelope<any>>('/admin/products', {
@@ -76,7 +77,8 @@ export const productsApi = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
-  listSizes: () => apiRequest<ApiEnvelope<any[]>>('/admin/products/attributes/sizes'),
+  listSizes: (activeOnly = false) =>
+    apiRequest<ApiEnvelope<any[]>>(`/admin/products/attributes/sizes${activeOnly ? '?activeOnly=true' : ''}`),
   createSize: (payload: Record<string, any>) =>
     apiRequest<ApiEnvelope<any>>('/admin/products/attributes/sizes', {
       method: 'POST',
@@ -91,7 +93,8 @@ export const productsApi = {
     apiRequest<ApiEnvelope<any>>(`/admin/products/attributes/sizes/${encodeURIComponent(id)}`, {
       method: 'DELETE',
     }),
-  listColors: () => apiRequest<ApiEnvelope<any[]>>('/admin/products/attributes/colors'),
+  listColors: (activeOnly = false) =>
+    apiRequest<ApiEnvelope<any[]>>(`/admin/products/attributes/colors${activeOnly ? '?activeOnly=true' : ''}`),
   createColor: (payload: Record<string, any>) =>
     apiRequest<ApiEnvelope<any>>('/admin/products/attributes/colors', {
       method: 'POST',
