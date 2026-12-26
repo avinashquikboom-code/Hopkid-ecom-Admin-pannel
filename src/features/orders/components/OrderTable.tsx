@@ -21,9 +21,9 @@ export const OrderTable: React.FC<OrderTableProps> = ({
   loading,
   orders,
 }) => (
-  <div className="hidden overflow-hidden rounded-2xl border border-line bg-white shadow-2xs md:block">
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[960px] text-left text-xs">
+  <div className="hidden overflow-hidden rounded-2xl border border-line bg-white shadow-2xs lg:block">
+    <div className="w-full overflow-x-auto">
+      <table className="w-full min-w-[880px] text-left text-xs">
         <thead>
           {table.getHeaderGroups().map((hg) => (
             <tr key={hg.id} className="border-b border-line bg-surface text-ink-muted uppercase">
@@ -33,7 +33,7 @@ export const OrderTable: React.FC<OrderTableProps> = ({
                   colId,
                 );
                 return (
-                  <th key={header.id} className="px-4 py-3 font-semibold">
+                  <th key={header.id} className="px-3 xl:px-4 py-3 font-semibold whitespace-nowrap">
                     {sortable ? (
                       <button
                         type="button"
@@ -80,7 +80,7 @@ export const OrderTable: React.FC<OrderTableProps> = ({
             table.getRowModel().rows.map((row) => (
               <tr key={row.id} className="hover:bg-mint/40">
                 {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} className="px-4 py-3 align-middle">
+                  <td key={cell.id} className="px-3 xl:px-4 py-3 align-middle">
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>
                 ))}

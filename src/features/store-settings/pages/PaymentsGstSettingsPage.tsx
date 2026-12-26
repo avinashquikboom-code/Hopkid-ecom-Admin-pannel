@@ -193,17 +193,17 @@ export const PaymentsGstSettingsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-brand text-2xl font-bold text-ink sm:text-3xl">Payments &amp; GST</h1>
-          <p className="mt-0.5 text-sm text-ink-muted">
+      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 sm:p-5 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="font-brand text-xl font-bold text-ink sm:text-2xl lg:text-3xl">Payments &amp; GST</h1>
+          <p className="mt-0.5 text-xs sm:text-sm text-ink-muted">
             Manage payment methods, gateway configuration and GST invoicing rules.
           </p>
         </div>
         <button
           type="button"
           onClick={() => void loadAll()}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-line px-3.5 py-2 text-xs font-semibold text-ink-muted hover:bg-surface"
+          className="self-start sm:self-auto inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-line px-3.5 py-2 text-xs font-semibold text-ink-muted hover:bg-surface"
         >
           <RiRefreshLine className="h-4 w-4" />
           Refresh
@@ -233,7 +233,7 @@ export const PaymentsGstSettingsPage: React.FC = () => {
       )}
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-nowrap overflow-x-auto sm:flex-wrap gap-2 pb-1">
         {[
           { id: 'methods' as const, label: 'Payment Methods', icon: RiBankCardLine },
           { id: 'gateway' as const, label: 'Payment Gateway', icon: RiShieldCheckLine },
@@ -245,7 +245,7 @@ export const PaymentsGstSettingsPage: React.FC = () => {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
+              className={`shrink-0 whitespace-nowrap inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
                 tab === t.id
                   ? 'bg-brand text-white'
                   : 'border border-line bg-white text-ink-muted hover:bg-surface'
