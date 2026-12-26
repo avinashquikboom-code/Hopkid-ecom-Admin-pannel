@@ -1,6 +1,6 @@
 :root {
   /* HOPKID Unified Brand Typography */
-  --font-brand: 'Fredoka', sans-serif;
+  --font-brand: 'Inter', sans-serif;
   --font-body: 'Inter', sans-serif;
   --font-sans: var(--font-body);
 

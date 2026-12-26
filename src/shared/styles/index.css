@@ -3,7 +3,7 @@
 
 @theme {
   --font-sans: 'Inter', sans-serif;
-  --font-brand: 'Fredoka', sans-serif;
+  --font-brand: 'Inter', sans-serif;
   --font-body: 'Inter', sans-serif;
   /* No separate monospace face: codes, SKUs and logs use the brand body font */
   --font-mono: 'Inter', sans-serif;
