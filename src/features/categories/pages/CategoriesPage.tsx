@@ -209,6 +209,7 @@ export const CategoriesPage: React.FC = () => {
         isFeatured: Boolean(catForm.isFeatured),
         showOnWebsite: Boolean(catForm.showOnWebsite),
         showOnCustomerApp: Boolean(catForm.showOnCustomerApp),
+        imageUrl: catForm.imageUrl ? String(catForm.imageUrl).trim() : null,
       };
       if (editingCat) {
         await categoriesApi.update(editingCat.id, payload);
