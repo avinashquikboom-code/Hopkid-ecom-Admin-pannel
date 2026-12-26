@@ -39,18 +39,18 @@ export const PaymentGatewayTab: React.FC<PaymentGatewayTabProps> = ({
 }) => (
   <form
     onSubmit={handleSaveGateway}
-    className="rounded-2xl border border-line bg-white p-5 shadow-2xs space-y-5"
+    className="w-full min-w-0 rounded-2xl border border-line bg-white p-4 sm:p-5 shadow-2xs space-y-5"
   >
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h2 className="font-brand text-lg font-bold text-ink">
+    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0">
+        <h2 className="font-brand text-base sm:text-lg font-bold text-ink">
           {activeGateway?.name || 'Razorpay'} Gateway Configuration
         </h2>
         <p className="text-xs text-ink-muted">
           Secrets are encrypted at rest (AES-256-GCM) and never returned in API responses.
         </p>
       </div>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">
+      <span className="self-start sm:self-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">
         Status: {activeGateway?.status || 'NOT_CONFIGURED'}
       </span>
     </div>
@@ -141,19 +141,19 @@ export const PaymentGatewayTab: React.FC<PaymentGatewayTabProps> = ({
       </div>
     </div>
 
-    <div className="flex flex-wrap justify-end gap-2 border-t border-[#F1F5F9] pt-4">
+    <div className="flex flex-col-reverse sm:flex-row sm:flex-wrap sm:justify-end gap-2 border-t border-[#F1F5F9] pt-4">
       <button
         type="button"
         disabled={!canManage || testing}
         onClick={() => void handleTestGateway()}
-        className="cursor-pointer rounded-xl border border-line px-4 py-2 text-xs font-semibold text-ink hover:bg-surface disabled:opacity-50"
+        className="w-full sm:w-auto cursor-pointer rounded-xl border border-line px-4 py-2 text-xs font-semibold text-ink hover:bg-surface disabled:opacity-50"
       >
         {testing ? 'Testing...' : 'Test Gateway Configuration'}
       </button>
       <button
         type="submit"
         disabled={!canManage || saving}
-        className="cursor-pointer rounded-xl bg-brand px-5 py-2 text-xs font-semibold text-white hover:bg-brand-dark disabled:opacity-50"
+        className="w-full sm:w-auto cursor-pointer rounded-xl bg-brand px-5 py-2 text-xs font-semibold text-white hover:bg-brand-dark disabled:opacity-50"
       >
         {saving ? 'Saving...' : 'Save Payment Settings'}
       </button>

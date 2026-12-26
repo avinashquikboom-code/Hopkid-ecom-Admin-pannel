@@ -578,7 +578,7 @@ export const OrdersPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="w-full max-w-full min-w-0 space-y-4 sm:space-y-5 overflow-x-hidden">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -635,13 +635,13 @@ export const OrdersPage: React.FC = () => {
       )}
 
       {/* Order Statistics Cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-3 xl:grid-cols-6">
         {statCards.map((c) => (
-          <div key={c.label} className="rounded-2xl border border-line bg-white p-4">
-            <p className="text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
+          <div key={c.label} className="min-w-0 rounded-2xl border border-line bg-white p-3.5 sm:p-4">
+            <p className="text-[10.5px] sm:text-[11px] font-semibold tracking-wider text-ink-muted uppercase truncate">
               {c.label}
             </p>
-            <p className={`mt-1 font-brand text-xl font-bold sm:text-2xl ${c.cls}`}>
+            <p className={`mt-1 font-brand text-lg sm:text-xl xl:text-2xl font-bold break-words ${c.cls}`}>
               {typeof c.value === 'number' ? c.value.toLocaleString() : c.value}
             </p>
           </div>
@@ -729,7 +729,7 @@ export const OrdersPage: React.FC = () => {
         </div>
 
         {/* Date Filter Chips */}
-        <div className="flex flex-wrap items-center gap-2 pt-1">
+        <div className="flex flex-nowrap overflow-x-auto sm:flex-wrap items-center gap-2 pt-1 pb-1">
           {[
             { id: 'all' as const, label: 'All Dates' },
             { id: 'today' as const, label: 'Today' },
@@ -832,8 +832,15 @@ export const OrdersPage: React.FC = () => {
         orders={orders}
       />
 
-      {/* Mobile Cards */}
-      <OrderCards loading={loading} orders={orders} openOrderDetail={openOrderDetail} />
+      {/* Mobile / Tablet Responsive Cards (< 1024px) */}
+      <OrderCards
+        loading={loading}
+        orders={orders}
+        openOrderDetail={openOrderDetail}
+        openAssignDrawer={openAssignDrawer}
+        onViewInvoice={handleViewInvoice}
+        canUpdate={canUpdate}
+      />
 
       {/* Pagination */}
       <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-line bg-white px-4 py-3 text-xs text-ink-muted sm:flex-row">
