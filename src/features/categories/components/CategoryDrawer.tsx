@@ -1,5 +1,5 @@
-import React from 'react';
-import { RiCloseLine, RiUploadCloud2Line } from '@remixicon/react';
+import React, { useEffect, useState } from 'react';
+import { RiCloseLine, RiDeleteBin6Line, RiUploadCloud2Line } from '@remixicon/react';
 
 interface CategoryDrawerProps {
   setCatDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -21,7 +21,14 @@ export const CategoryDrawer: React.FC<CategoryDrawerProps> = ({
   allCategories,
   handleUpload,
   saving,
-}) => (
+}) => {
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [catForm.imageUrl]);
+
+  return (
   <div
     className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[1px]"
     onClick={() => setCatDrawerOpen(false)}
@@ -104,13 +111,23 @@ export const CategoryDrawer: React.FC<CategoryDrawerProps> = ({
         {editingCat && (
           <div className="rounded-xl border border-line bg-surface p-3">
             <label className="mb-2 block font-semibold">Category Image</label>
-            <div className="flex items-center gap-3">
-              {catForm.imageUrl && (
-                <img src={catForm.imageUrl} alt="" className="h-14 w-14 rounded-lg object-cover" />
+            <div className="flex flex-wrap items-center gap-3">
+              {catForm.imageUrl && !imgError && (
+                <img
+                  src={catForm.imageUrl}
+                  alt={catForm.name || 'Category preview'}
+                  onError={() => setImgError(true)}
+                  className="h-14 w-14 rounded-lg border border-line bg-white object-cover"
+                />
+              )}
+              {catForm.imageUrl && imgError && (
+                <div className="flex h-14 w-14 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 px-1 text-center text-[10px] font-semibold text-rose-600">
+                  Broken URL
+                </div>
               )}
               <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-brand px-3 py-1.5 font-semibold text-white">
                 <RiUploadCloud2Line className="h-3.5 w-3.5" />
-                Upload
+                {catForm.imageUrl ? 'Replace' : 'Upload'}
                 <input
                   type="file"
                   accept="image/*"
@@ -118,9 +135,20 @@ export const CategoryDrawer: React.FC<CategoryDrawerProps> = ({
                   onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (file) void handleUpload(file);
+                    e.target.value = '';
                   }}
                 />
               </label>
+              {catForm.imageUrl && (
+                <button
+                  type="button"
+                  onClick={() => setCatForm((p: any) => ({ ...p, imageUrl: '' }))}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 bg-white px-3 py-1.5 font-semibold text-rose-600 hover:bg-rose-50"
+                >
+                  <RiDeleteBin6Line className="h-3.5 w-3.5" />
+                  Remove
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -163,4 +191,5 @@ export const CategoryDrawer: React.FC<CategoryDrawerProps> = ({
       </div>
     </form>
   </div>
-);
+  );
+};
