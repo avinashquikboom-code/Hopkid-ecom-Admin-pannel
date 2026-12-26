@@ -809,41 +809,45 @@ export const OrdersPage: React.FC = () => {
       )}
 
       {/* API Error State */}
-      {error && (
-        <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-700 sm:flex-row">
-          <span>{error}</span>
+      {error ? (
+        <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-xs font-semibold text-rose-700 sm:flex-row">
+          <div className="flex items-center gap-2.5">
+            <RiErrorWarningLine className="h-5 w-5 shrink-0 text-rose-600" />
+            <span>{error}</span>
+          </div>
           <button
             type="button"
             onClick={() => void loadOrders()}
-            className="cursor-pointer rounded-lg bg-rose-600 px-3 py-1.5 text-white hover:bg-rose-700"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-rose-600 px-4 py-2 font-bold text-white hover:bg-rose-700"
           >
+            <RiRefreshLine className="h-3.5 w-3.5" />
             Retry
           </button>
         </div>
-      )}
+      ) : (
+        <>
+          {/* Desktop / Tablet TanStack Table */}
+          <OrderTable
+            table={table}
+            toggleSort={toggleSort}
+            sortBy={sortBy}
+            sortOrder={sortOrder}
+            loading={loading}
+            orders={orders}
+          />
 
-      {/* Desktop / Tablet TanStack Table */}
-      <OrderTable
-        table={table}
-        toggleSort={toggleSort}
-        sortBy={sortBy}
-        sortOrder={sortOrder}
-        loading={loading}
-        orders={orders}
-      />
+          {/* Mobile / Tablet Responsive Cards (< 1024px) */}
+          <OrderCards
+            loading={loading}
+            orders={orders}
+            openOrderDetail={openOrderDetail}
+            openAssignDrawer={openAssignDrawer}
+            onViewInvoice={handleViewInvoice}
+            canUpdate={canUpdate}
+          />
 
-      {/* Mobile / Tablet Responsive Cards (< 1024px) */}
-      <OrderCards
-        loading={loading}
-        orders={orders}
-        openOrderDetail={openOrderDetail}
-        openAssignDrawer={openAssignDrawer}
-        onViewInvoice={handleViewInvoice}
-        canUpdate={canUpdate}
-      />
-
-      {/* Pagination */}
-      <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-line bg-white px-4 py-3 text-xs text-ink-muted sm:flex-row">
+          {/* Pagination */}
+          <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-line bg-white px-4 py-3 text-xs text-ink-muted sm:flex-row">
         <span>
           Page <strong className="text-ink">{meta.page}</strong> of{' '}
           <strong className="text-ink">{meta.totalPages}</strong> ({meta.total.toLocaleString()}{' '}
@@ -868,6 +872,8 @@ export const OrdersPage: React.FC = () => {
           </button>
         </div>
       </div>
+        </>
+      )}
 
       {/* Right-Side Order Detail Drawer */}
       {selectedOrder && (
