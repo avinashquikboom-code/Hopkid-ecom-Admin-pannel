@@ -27,6 +27,14 @@ const CategoriesPage = page(
   () => import('@/features/categories/pages/CategoriesPage'),
   'CategoriesPage',
 );
+const SizeGuidesPage = page(
+  () => import('@/features/size-guides/pages/SizeGuidesPage'),
+  'SizeGuidesPage',
+);
+const SizeGuideFormPage = page(
+  () => import('@/features/size-guides/pages/SizeGuideFormPage'),
+  'SizeGuideFormPage',
+);
 const InventoryPage = page(
   () => import('@/features/inventory/pages/InventoryPage'),
   'InventoryPage',
@@ -119,6 +127,13 @@ export const AppRoutes: React.FC = () => (
         <Route element={<RequirePermission permission="categories.view" />}>
           <Route path="/categories" element={<CategoriesPage />} />
           <Route path="/brands" element={<CategoriesPage />} />
+          <Route path="/size-guides" element={<SizeGuidesPage />} />
+        </Route>
+        <Route element={<RequirePermission permission="categories.create" />}>
+          <Route path="/size-guides/new" element={<SizeGuideFormPage />} />
+        </Route>
+        <Route element={<RequirePermission permission="categories.update" />}>
+          <Route path="/size-guides/:id/edit" element={<SizeGuideFormPage />} />
         </Route>
         <Route element={<RequirePermission permission="inventory.view" />}>
           <Route path="/inventory" element={<InventoryPage />} />
