@@ -33,4 +33,20 @@ export const integrationsApi = {
         body: JSON.stringify({ isEnabled }),
       },
     ),
+
+  // Shared WhatsApp Business configuration (single source of truth with CRM Admin)
+  getWhatsApp: () =>
+    apiRequest<ApiEnvelope<{ config: any }>>('/admin/ecommerce/integrations/whatsapp'),
+
+  saveWhatsApp: (payload: Record<string, any>) =>
+    apiRequest<ApiEnvelope<{ config: any }>>('/admin/ecommerce/integrations/whatsapp', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+
+  testWhatsApp: () =>
+    apiRequest<ApiEnvelope<{ success: boolean; message: string; config: any }>>(
+      '/admin/ecommerce/integrations/whatsapp/test',
+      { method: 'POST', body: JSON.stringify({}) },
+    ),
 };

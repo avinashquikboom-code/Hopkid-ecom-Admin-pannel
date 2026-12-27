@@ -5,11 +5,13 @@ import {
   RiRefreshLine,
   RiErrorWarningLine,
   RiSearchLine,
+  RiWhatsappLine,
 } from '@remixicon/react';
 import { integrationsApi } from '@/features/integrations/api/integrations.api';
 import { useAdminAuth } from '@/features/auth/context/AuthContext';
 import { IntegrationGrid } from '../components/IntegrationGrid';
 import { IntegrationDrawer } from '../components/IntegrationDrawer';
+import { WhatsAppBusinessDrawer, type SharedWhatsAppConfig, type WhatsAppSavePayload } from '../components/WhatsAppBusinessDrawer';
 import { type IntegrationItem } from '../lib/integrations';
 
 export const IntegrationsPage: React.FC = () => {
@@ -34,6 +36,9 @@ export const IntegrationsPage: React.FC = () => {
   const [drawerValues, setDrawerValues] = useState<Record<string, any>>({});
   const [drawerSaving, setDrawerSaving] = useState(false);
   const [drawerAuditLogs, setDrawerAuditLogs] = useState<any[]>([]);
+  const [waConfig, setWaConfig] = useState<SharedWhatsAppConfig | null>(null);
+  const [waOpen, setWaOpen] = useState(false);
+  const [waLoading, setWaLoading] = useState(false);
 
   const showToast = (type: 'success' | 'error', text: string) => {
     setToast({ type, text });
@@ -44,11 +49,19 @@ export const IntegrationsPage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await integrationsApi.getIntegrations();
-      setCategories(res.data.categories || []);
-      setItems(res.data.items || []);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load integrations');
+      const [res, waRes] = await Promise.allSettled([
+        integrationsApi.getIntegrations(),
+        integrationsApi.getWhatsApp(),
+      ]);
+      if (res.status === 'fulfilled') {
+        setCategories(res.value.data.categories || []);
+        setItems(res.value.data.items || []);
+      } else {
+        setError(res.reason instanceof Error ? res.reason.message : 'Failed to load integrations');
+      }
+      if (waRes.status === 'fulfilled') {
+        setWaConfig(waRes.value.data?.config || null);
+      }
     } finally {
       setLoading(false);
     }
@@ -297,6 +310,48 @@ export const IntegrationsPage: React.FC = () => {
         </div>
       )}
 
+      {/* Shared WhatsApp Business Card */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-white p-5 shadow-xs">
+        <div className="flex items-start gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EBF7F4] text-[#3C9F89]">
+            <RiWhatsappLine className="h-6 w-6" />
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-extrabold text-ink">WhatsApp Business</h2>
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${
+                  waConfig?.connectionStatus === 'CONNECTED'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    : 'border-amber-200 bg-amber-50 text-amber-700'
+                }`}
+              >
+                {waConfig?.connectionStatus === 'CONNECTED' ? 'Connected' : 'Not Connected'}
+              </span>
+            </div>
+            <p className="mt-0.5 text-xs text-ink-muted">
+              Shared Meta Cloud API configuration used by both Ecommerce Admin and CRM Admin.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setWaOpen(true);
+            setWaLoading(true);
+            void integrationsApi
+              .getWhatsApp()
+              .then((r) => setWaConfig(r.data?.config || null))
+              .catch(() => undefined)
+              .finally(() => setWaLoading(false));
+          }}
+          disabled={!canManage}
+          className="cursor-pointer rounded-xl bg-[#3C9F89] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#278B77] disabled:opacity-50"
+        >
+          Configure WhatsApp
+        </button>
+      </div>
+
       {/* Loading Skeleton */}
       <IntegrationGrid
         loading={loading}
@@ -326,6 +381,28 @@ export const IntegrationsPage: React.FC = () => {
           handleSave={handleSave}
         />
       )}
+      {/* Shared WhatsApp Business Drawer */}
+      <WhatsAppBusinessDrawer
+        open={waOpen}
+        onClose={() => setWaOpen(false)}
+        config={waConfig}
+        loading={waLoading}
+        onSave={async (payload: WhatsAppSavePayload) => {
+          const res = await integrationsApi.saveWhatsApp(payload);
+          setWaConfig(res.data?.config || null);
+          showToast('success', 'WhatsApp Business configuration saved.');
+        }}
+        onTest={async () => {
+          try {
+            const res = await integrationsApi.testWhatsApp();
+            if (res.data?.config) setWaConfig(res.data.config);
+            return { ok: true, message: res.data?.message || 'WhatsApp connection successful.' };
+          } catch (err: any) {
+            void integrationsApi.getWhatsApp().then((r) => setWaConfig(r.data?.config || null)).catch(() => undefined);
+            return { ok: false, message: err?.message || 'WhatsApp connection test failed.' };
+          }
+        }}
+      />
     </div>
   );
 };
