@@ -207,10 +207,6 @@ export const BannersPage: React.FC = () => {
 
   const handleSave = async (targetStatus: 'DRAFT' | 'SCHEDULED' | 'PUBLISHED') => {
     const trimmedTitle = String(title ?? '').trim();
-    if (!trimmedTitle) {
-      setError('Banner title is required.');
-      return;
-    }
     if (!desktopImageUrl && !mobileImageUrl) {
       setError('Upload at least a Desktop or Mobile banner image.');
       return;
@@ -543,16 +539,11 @@ export const BannersPage: React.FC = () => {
                 <div className="font-extrabold text-ink">A. Basic Information</div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block font-semibold">Banner Title *</label>
+                    <label className="mb-1 block font-semibold">Banner Title</label>
                     <input
                       value={title}
-                      onChange={(e) => {
-                        setTitle(e.target.value);
-                        if (error === 'Banner title is required.' && e.target.value.trim()) {
-                          setError(null);
-                        }
-                      }}
-                      placeholder="Festive Kids Wear"
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="Optional banner title"
                       className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 font-medium"
                     />
                   </div>
