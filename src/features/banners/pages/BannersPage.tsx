@@ -127,6 +127,7 @@ export const BannersPage: React.FC = () => {
   }, [loadData]);
 
   const openCreate = () => {
+    setError(null);
     setEditingId(null);
     setTitle('');
     setSubtitle('');
@@ -140,6 +141,10 @@ export const BannersPage: React.FC = () => {
     setCtaText('Shop Now');
     setRedirectType('URL');
     setLinkUrl('/shop');
+    setShowPrimaryCta(false);
+    setShowSecondaryCta(false);
+    setSecondaryCtaText('');
+    setSecondaryLinkUrl('');
     setPriority('10');
     setStartsAt('');
     setEndsAt('');
@@ -151,8 +156,9 @@ export const BannersPage: React.FC = () => {
   };
 
   const openEdit = (b: any) => {
-    setEditingId(b.id);
-    setTitle(b.title || '');
+    setError(null);
+    setEditingId(String(b.id));
+    setTitle(String(b.title ?? b.bannerTitle ?? b.banner_title ?? ''));
     setSubtitle(b.subtitle || '');
     setDescription(b.description || '');
     setInternalName(b.internalName || '');
@@ -200,7 +206,8 @@ export const BannersPage: React.FC = () => {
   };
 
   const handleSave = async (targetStatus: 'DRAFT' | 'SCHEDULED' | 'PUBLISHED') => {
-    if (!title.trim()) {
+    const trimmedTitle = String(title ?? '').trim();
+    if (!trimmedTitle) {
       setError('Banner title is required.');
       return;
     }
@@ -212,7 +219,7 @@ export const BannersPage: React.FC = () => {
     setError(null);
     try {
       const payload = {
-        title: title.trim(),
+        title: trimmedTitle,
         subtitle: subtitle.trim() || null,
         description: description.trim() || null,
         internalName: internalName.trim() || null,
@@ -539,7 +546,12 @@ export const BannersPage: React.FC = () => {
                     <label className="mb-1 block font-semibold">Banner Title *</label>
                     <input
                       value={title}
-                      onChange={(e) => setTitle(e.target.value)}
+                      onChange={(e) => {
+                        setTitle(e.target.value);
+                        if (error === 'Banner title is required.' && e.target.value.trim()) {
+                          setError(null);
+                        }
+                      }}
                       placeholder="Festive Kids Wear"
                       className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 font-medium"
                     />
