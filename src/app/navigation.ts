@@ -70,6 +70,13 @@ export const NAV_GROUPS: { title?: string; items: NavItem[] }[] = [
         permission: 'categories.view',
       },
       {
+        id: 'size-guides',
+        label: 'Size Guides',
+        iconName: 'categories',
+        to: '/size-guides',
+        permission: 'categories.view',
+      },
+      {
         id: 'inventory',
         label: 'Inventory',
         iconName: 'inventory',
