@@ -12,6 +12,7 @@ import { useAdminAuth } from '@/features/auth/context/AuthContext';
 import { IntegrationGrid } from '../components/IntegrationGrid';
 import { IntegrationDrawer } from '../components/IntegrationDrawer';
 import { WhatsAppBusinessDrawer, type SharedWhatsAppConfig, type WhatsAppSavePayload } from '../components/WhatsAppBusinessDrawer';
+import { TestWhatsAppModal } from '../components/TestWhatsAppModal';
 import { type IntegrationItem } from '../lib/integrations';
 
 export const IntegrationsPage: React.FC = () => {
@@ -38,6 +39,7 @@ export const IntegrationsPage: React.FC = () => {
   const [drawerAuditLogs, setDrawerAuditLogs] = useState<any[]>([]);
   const [waConfig, setWaConfig] = useState<SharedWhatsAppConfig | null>(null);
   const [waOpen, setWaOpen] = useState(false);
+  const [waTestOpen, setWaTestOpen] = useState(false);
   const [waLoading, setWaLoading] = useState(false);
 
   const showToast = (type: 'success' | 'error', text: string) => {
@@ -334,22 +336,33 @@ export const IntegrationsPage: React.FC = () => {
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setWaOpen(true);
-            setWaLoading(true);
-            void integrationsApi
-              .getWhatsApp()
-              .then((r) => setWaConfig(r.data?.config || null))
-              .catch(() => undefined)
-              .finally(() => setWaLoading(false));
-          }}
-          disabled={!canManage}
-          className="cursor-pointer rounded-xl bg-[#3C9F89] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#278B77] disabled:opacity-50"
-        >
-          Configure WhatsApp
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setWaTestOpen(true)}
+            disabled={!canManage}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#3C9F89] bg-white px-3.5 py-2 text-xs font-extrabold text-[#3C9F89] hover:bg-[#EBF7F4] disabled:opacity-50"
+          >
+            <RiWhatsappLine className="h-4 w-4" />
+            Test WhatsApp
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setWaOpen(true);
+              setWaLoading(true);
+              void integrationsApi
+                .getWhatsApp()
+                .then((r) => setWaConfig(r.data?.config || null))
+                .catch(() => undefined)
+                .finally(() => setWaLoading(false));
+            }}
+            disabled={!canManage}
+            className="cursor-pointer rounded-xl bg-[#3C9F89] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#278B77] disabled:opacity-50"
+          >
+            Configure WhatsApp
+          </button>
+        </div>
       </div>
 
       {/* Loading Skeleton */}
@@ -400,6 +413,25 @@ export const IntegrationsPage: React.FC = () => {
           } catch (err: any) {
             void integrationsApi.getWhatsApp().then((r) => setWaConfig(r.data?.config || null)).catch(() => undefined);
             return { ok: false, message: err?.message || 'WhatsApp connection test failed.' };
+          }
+        }}
+      />
+      <TestWhatsAppModal
+        open={waTestOpen}
+        onClose={() => setWaTestOpen(false)}
+        onSend={async (payload) => {
+          try {
+            const res = await integrationsApi.sendTestWhatsApp(payload);
+            if (res.data?.config) setWaConfig(res.data.config);
+            showToast('success', res.data?.message || 'Test WhatsApp message sent successfully.');
+            return {
+              ok: true,
+              message: res.data?.message || 'Test WhatsApp message sent successfully.',
+              messageId: res.data?.messageId,
+            };
+          } catch (err: any) {
+            void integrationsApi.getWhatsApp().then((r) => setWaConfig(r.data?.config || null)).catch(() => undefined);
+            return { ok: false, message: err?.message || 'Failed to send test WhatsApp message.' };
           }
         }}
       />

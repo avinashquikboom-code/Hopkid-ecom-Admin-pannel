@@ -49,4 +49,10 @@ export const integrationsApi = {
       '/admin/ecommerce/integrations/whatsapp/test',
       { method: 'POST', body: JSON.stringify({}) },
     ),
+
+  sendTestWhatsApp: (payload: { countryCode: string; mobile: string }) =>
+    apiRequest<ApiEnvelope<{ success: boolean; message: string; messageId?: string | null; to?: string; config: any }>>(
+      '/admin/ecommerce/integrations/whatsapp/send-test',
+      { method: 'POST', body: JSON.stringify(payload) },
+    ),
 };
