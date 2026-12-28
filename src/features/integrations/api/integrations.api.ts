@@ -55,4 +55,38 @@ export const integrationsApi = {
       '/admin/ecommerce/integrations/whatsapp/send-test',
       { method: 'POST', body: JSON.stringify(payload) },
     ),
+
+  // Shared GSTINAPI.in configuration (single source of truth with CRM Admin)
+  getGstin: () =>
+    apiRequest<ApiEnvelope<{ config: any }>>('/admin/ecommerce/integrations/gstinapi'),
+
+  saveGstin: (payload: Record<string, any>) =>
+    apiRequest<ApiEnvelope<{ config: any }>>('/admin/ecommerce/integrations/gstinapi', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+
+  testGstin: () =>
+    apiRequest<ApiEnvelope<{ success: boolean; message: string; config: any }>>(
+      '/admin/ecommerce/integrations/gstinapi/test',
+      { method: 'POST', body: JSON.stringify({}) },
+    ),
+
+  revealGstin: () =>
+    apiRequest<ApiEnvelope<{ apiKey: string; source: 'settings' | 'env' | 'none' }>>(
+      '/admin/ecommerce/integrations/gstinapi/reveal',
+      { method: 'POST', body: JSON.stringify({}) },
+    ),
+
+  revealWhatsApp: (field: 'accessToken' | 'webhookVerifyToken' = 'accessToken') =>
+    apiRequest<ApiEnvelope<{ value: string; field: string; source: 'settings' | 'env' | 'none' }>>(
+      '/admin/ecommerce/integrations/whatsapp/reveal',
+      { method: 'POST', body: JSON.stringify({ field }) },
+    ),
+
+  revealSecret: (provider: string, field: string) =>
+    apiRequest<ApiEnvelope<{ value: string; field: string }>>(
+      `/admin/ecommerce/integrations/${encodeURIComponent(provider)}/reveal`,
+      { method: 'POST', body: JSON.stringify({ field }) },
+    ),
 };
