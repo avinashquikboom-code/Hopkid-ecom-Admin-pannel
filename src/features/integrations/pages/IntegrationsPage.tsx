@@ -2,9 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   RiCheckLine,
   RiCloseLine,
+  RiFileCopyLine,
   RiRefreshLine,
   RiErrorWarningLine,
   RiSearchLine,
+  RiShieldCheckLine,
   RiWhatsappLine,
 } from '@remixicon/react';
 import { integrationsApi } from '@/features/integrations/api/integrations.api';
@@ -13,6 +15,7 @@ import { IntegrationGrid } from '../components/IntegrationGrid';
 import { IntegrationDrawer } from '../components/IntegrationDrawer';
 import { WhatsAppBusinessDrawer, type SharedWhatsAppConfig, type WhatsAppSavePayload } from '../components/WhatsAppBusinessDrawer';
 import { TestWhatsAppModal } from '../components/TestWhatsAppModal';
+import { GstinApiDrawer, type SharedGstinConfig } from '../components/GstinApiDrawer';
 import { type IntegrationItem } from '../lib/integrations';
 
 export const IntegrationsPage: React.FC = () => {
@@ -41,19 +44,53 @@ export const IntegrationsPage: React.FC = () => {
   const [waOpen, setWaOpen] = useState(false);
   const [waTestOpen, setWaTestOpen] = useState(false);
   const [waLoading, setWaLoading] = useState(false);
+  const [waCopyBusy, setWaCopyBusy] = useState<string | null>(null);
+  const [gstConfig, setGstConfig] = useState<SharedGstinConfig | null>(null);
+  const [gstOpen, setGstOpen] = useState(false);
+  const [gstKeyBusy, setGstKeyBusy] = useState(false);
 
   const showToast = (type: 'success' | 'error', text: string) => {
     setToast({ type, text });
     setTimeout(() => setToast(null), 4000);
   };
 
+  const copyText = async (value: string | undefined | null, label: string) => {
+    const text = String(value ?? '').trim();
+    if (!text) {
+      showToast('error', `${label} is empty.`);
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('success', 'Copied successfully');
+    } catch {
+      showToast('error', `Failed to copy ${label}.`);
+    }
+  };
+
+  const copyWhatsAppSecret = async (field: 'accessToken' | 'webhookVerifyToken', label: string) => {
+    setWaCopyBusy(field);
+    try {
+      const res = await integrationsApi.revealWhatsApp(field);
+      const value = res.data?.value || '';
+      if (!value) throw new Error(`${label} unavailable.`);
+      await navigator.clipboard.writeText(value);
+      showToast('success', 'Copied successfully');
+    } catch (err: any) {
+      showToast('error', err?.message || `Failed to copy ${label}.`);
+    } finally {
+      setWaCopyBusy(null);
+    }
+  };
+
   const loadIntegrations = async () => {
     setLoading(true);
     setError(null);
     try {
-      const [res, waRes] = await Promise.allSettled([
+      const [res, waRes, gstRes] = await Promise.allSettled([
         integrationsApi.getIntegrations(),
         integrationsApi.getWhatsApp(),
+        integrationsApi.getGstin(),
       ]);
       if (res.status === 'fulfilled') {
         setCategories(res.value.data.categories || []);
@@ -63,6 +100,9 @@ export const IntegrationsPage: React.FC = () => {
       }
       if (waRes.status === 'fulfilled') {
         setWaConfig(waRes.value.data?.config || null);
+      }
+      if (gstRes.status === 'fulfilled') {
+        setGstConfig(gstRes.value.data?.config || null);
       }
     } finally {
       setLoading(false);
@@ -313,55 +353,226 @@ export const IntegrationsPage: React.FC = () => {
       )}
 
       {/* Shared WhatsApp Business Card */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-white p-5 shadow-xs">
-        <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EBF7F4] text-[#3C9F89]">
-            <RiWhatsappLine className="h-6 w-6" />
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-sm font-extrabold text-ink">WhatsApp Business</h2>
-              <span
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${
-                  waConfig?.connectionStatus === 'CONNECTED'
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                    : 'border-amber-200 bg-amber-50 text-amber-700'
-                }`}
-              >
-                {waConfig?.connectionStatus === 'CONNECTED' ? 'Connected' : 'Not Connected'}
-              </span>
+      <div className="space-y-4 rounded-2xl border border-line bg-white p-5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EBF7F4] text-[#3C9F89]">
+              <RiWhatsappLine className="h-6 w-6" />
             </div>
-            <p className="mt-0.5 text-xs text-ink-muted">
-              Shared Meta Cloud API configuration used by both Ecommerce Admin and CRM Admin.
-            </p>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-sm font-extrabold text-ink">WhatsApp Business</h2>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${
+                    waConfig?.connectionStatus === 'CONNECTED'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                      : 'border-amber-200 bg-amber-50 text-amber-700'
+                  }`}
+                >
+                  {waConfig?.connectionStatus === 'CONNECTED' ? 'Connected' : 'Not Connected'}
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                Shared Meta Cloud API configuration used by both Ecommerce Admin and CRM Admin.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setWaTestOpen(true)}
+              disabled={!canManage}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#3C9F89] bg-white px-3.5 py-2 text-xs font-extrabold text-[#3C9F89] hover:bg-[#EBF7F4] disabled:opacity-50"
+            >
+              <RiWhatsappLine className="h-4 w-4" />
+              Test WhatsApp
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setWaOpen(true);
+                setWaLoading(true);
+                void integrationsApi
+                  .getWhatsApp()
+                  .then((r) => setWaConfig(r.data?.config || null))
+                  .catch(() => undefined)
+                  .finally(() => setWaLoading(false));
+              }}
+              disabled={!canManage}
+              className="cursor-pointer rounded-xl bg-[#3C9F89] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#278B77] disabled:opacity-50"
+            >
+              Configure WhatsApp
+            </button>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+
+        <div className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-surface p-3 text-[11px] sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { label: 'Provider', value: waConfig?.provider || 'meta_cloud', mono: false },
+            { label: 'Phone Number ID', value: waConfig?.phoneNumberId || '', mono: true },
+            { label: 'WABA ID', value: waConfig?.businessAccountId || '', mono: true },
+            { label: 'Meta App ID', value: waConfig?.metaAppId || '', mono: true },
+            { label: 'API Version', value: waConfig?.apiVersion || 'v21.0', mono: true },
+            { label: 'Webhook Callback URL', value: waConfig?.webhookCallbackUrl || '', mono: true },
+          ].map((row) => (
+            <div key={row.label} className="min-w-0">
+              <span className="block text-ink-muted">{row.label}</span>
+              <div className="mt-0.5 flex items-center gap-1.5">
+                <span className={`truncate font-bold text-ink ${row.mono ? 'font-mono' : ''}`} title={row.value}>
+                  {row.value || 'Not set'}
+                </span>
+                {row.value && (
+                  <button
+                    type="button"
+                    onClick={() => void copyText(row.value, row.label)}
+                    title={`Copy ${row.label}`}
+                    aria-label={`Copy ${row.label}`}
+                    className="inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded border border-line bg-white text-ink-muted hover:border-[#3C9F89] hover:text-[#3C9F89]"
+                  >
+                    <RiFileCopyLine className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+          <div className="min-w-0">
+            <span className="block text-ink-muted">Access Token</span>
+            <div className="mt-0.5 flex items-center gap-1.5">
+              <span className="truncate font-mono font-bold text-ink">
+                {waConfig?.accessTokenMasked || (waConfig?.hasAccessToken ? '••••••••' : 'Not set')}
+              </span>
+              {canManage && waConfig?.hasAccessToken && (
+                <button
+                  type="button"
+                  disabled={waCopyBusy === 'accessToken'}
+                  onClick={() => void copyWhatsAppSecret('accessToken', 'Access Token')}
+                  title="Copy Access Token"
+                  aria-label="Copy Access Token"
+                  className="inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded border border-line bg-white text-ink-muted hover:border-[#3C9F89] hover:text-[#3C9F89] disabled:opacity-50"
+                >
+                  <RiFileCopyLine className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="min-w-0">
+            <span className="block text-ink-muted">Webhook Verify Token</span>
+            <div className="mt-0.5 flex items-center gap-1.5">
+              <span className="truncate font-mono font-bold text-ink">
+                {waConfig?.webhookVerifyTokenMasked || (waConfig?.hasWebhookVerifyToken ? '••••••••' : 'Not set')}
+              </span>
+              {canManage && waConfig?.hasWebhookVerifyToken && (
+                <button
+                  type="button"
+                  disabled={waCopyBusy === 'webhookVerifyToken'}
+                  onClick={() => void copyWhatsAppSecret('webhookVerifyToken', 'Webhook Verify Token')}
+                  title="Copy Webhook Verify Token"
+                  aria-label="Copy Webhook Verify Token"
+                  className="inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded border border-line bg-white text-ink-muted hover:border-[#3C9F89] hover:text-[#3C9F89] disabled:opacity-50"
+                >
+                  <RiFileCopyLine className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Shared GSTINAPI.in Card */}
+      <div className="rounded-2xl border border-line bg-white p-5 shadow-xs space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EBF7F4] text-[#3C9F89]">
+              <RiShieldCheckLine className="h-6 w-6" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-sm font-extrabold text-ink">GSTINAPI.in</h2>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${
+                    gstConfig?.connectionStatus === 'CONNECTED'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                      : 'border-amber-200 bg-amber-50 text-amber-700'
+                  }`}
+                >
+                  {gstConfig?.connectionStatus === 'CONNECTED' ? 'Connected' : gstConfig?.enabled ? 'Not Verified' : 'Disabled'}
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                Centralized GST verification API key shared between CRM Admin and Ecommerce Admin.
+              </p>
+            </div>
+          </div>
           <button
             type="button"
-            onClick={() => setWaTestOpen(true)}
             disabled={!canManage}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#3C9F89] bg-white px-3.5 py-2 text-xs font-extrabold text-[#3C9F89] hover:bg-[#EBF7F4] disabled:opacity-50"
-          >
-            <RiWhatsappLine className="h-4 w-4" />
-            Test WhatsApp
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setWaOpen(true);
-              setWaLoading(true);
-              void integrationsApi
-                .getWhatsApp()
-                .then((r) => setWaConfig(r.data?.config || null))
-                .catch(() => undefined)
-                .finally(() => setWaLoading(false));
-            }}
-            disabled={!canManage}
+            onClick={() => setGstOpen(true)}
             className="cursor-pointer rounded-xl bg-[#3C9F89] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#278B77] disabled:opacity-50"
           >
-            Configure WhatsApp
+            Configure
           </button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-surface p-3 text-[11px] sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <span className="block text-ink-muted">Category</span>
+            <div className="mt-0.5 flex items-center gap-1.5">
+              <span className="font-bold text-ink">GST Verification</span>
+              <button
+                type="button"
+                onClick={() => void copyText('GST Verification', 'Category')}
+                title="Copy Category"
+                aria-label="Copy Category"
+                className="inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded border border-line bg-white text-ink-muted hover:border-[#3C9F89] hover:text-[#3C9F89]"
+              >
+                <RiFileCopyLine className="h-3 w-3" />
+              </button>
+            </div>
+          </div>
+          <div>
+            <span className="block text-ink-muted">API Key</span>
+            <div className="mt-0.5 flex items-center gap-1.5">
+              <span className="truncate font-mono font-bold text-ink">
+                {gstConfig?.apiKeyMasked || 'Not set'}
+              </span>
+              {canManage && gstConfig?.hasApiKey && (
+                <button
+                  type="button"
+                  disabled={gstKeyBusy}
+                  onClick={async () => {
+                    setGstKeyBusy(true);
+                    try {
+                      const key = (await integrationsApi.revealGstin()).data?.apiKey || '';
+                      if (!key) throw new Error('API key unavailable.');
+                      await navigator.clipboard.writeText(key);
+                      showToast('success', 'Copied successfully');
+                    } catch (err: any) {
+                      showToast('error', err?.message || 'Failed to copy API Key.');
+                    } finally {
+                      setGstKeyBusy(false);
+                    }
+                  }}
+                  title="Copy API Key"
+                  aria-label="Copy API Key"
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-line bg-white text-ink-muted hover:border-[#3C9F89] hover:text-[#3C9F89] disabled:opacity-50 cursor-pointer"
+                >
+                  <RiFileCopyLine className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+          <div>
+            <span className="block text-ink-muted">Last Verified</span>
+            <span className="font-bold text-ink">
+              {gstConfig?.lastSuccessAt ? new Date(gstConfig.lastSuccessAt).toLocaleString() : 'Never'}
+            </span>
+          </div>
+          <div>
+            <span className="block text-ink-muted">Tests (OK / Fail)</span>
+            <span className="font-bold text-ink">
+              {gstConfig?.successCount ?? 0} / {gstConfig?.failureCount ?? 0}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -376,6 +587,7 @@ export const IntegrationsPage: React.FC = () => {
         canManage={canManage}
         handleTest={handleTest}
         handleToggleStatus={handleToggleStatus}
+        showToast={showToast}
       />
 
       {/* Right-Side Configuration Drawer */}
@@ -392,6 +604,7 @@ export const IntegrationsPage: React.FC = () => {
           drawerAuditLogs={drawerAuditLogs}
           drawerSaving={drawerSaving}
           handleSave={handleSave}
+          showToast={showToast}
         />
       )}
       {/* Shared WhatsApp Business Drawer */}
@@ -432,6 +645,26 @@ export const IntegrationsPage: React.FC = () => {
           } catch (err: any) {
             void integrationsApi.getWhatsApp().then((r) => setWaConfig(r.data?.config || null)).catch(() => undefined);
             return { ok: false, message: err?.message || 'Failed to send test WhatsApp message.' };
+          }
+        }}
+      />
+      <GstinApiDrawer
+        open={gstOpen}
+        onClose={() => setGstOpen(false)}
+        config={gstConfig}
+        onSave={async (payload) => {
+          const res = await integrationsApi.saveGstin(payload);
+          setGstConfig(res.data?.config || null);
+          showToast('success', 'GSTINAPI.in configuration saved.');
+        }}
+        onTest={async () => {
+          try {
+            const res = await integrationsApi.testGstin();
+            if (res.data?.config) setGstConfig(res.data.config);
+            return { ok: true, message: res.data?.message || 'GSTINAPI connection successful.' };
+          } catch (err: any) {
+            void integrationsApi.getGstin().then((r) => setGstConfig(r.data?.config || null)).catch(() => undefined);
+            return { ok: false, message: err?.message || 'GSTINAPI connection test failed.' };
           }
         }}
       />
