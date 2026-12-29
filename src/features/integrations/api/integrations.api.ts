@@ -84,6 +84,28 @@ export const integrationsApi = {
       { method: 'POST', body: JSON.stringify({ field }) },
     ),
 
+  // Shared Razorpay configuration (single source of truth with CRM Admin — Test & Live Mode)
+  getRazorpay: () =>
+    apiRequest<ApiEnvelope<{ config: any }>>('/admin/ecommerce/integrations/razorpay'),
+
+  saveRazorpay: (payload: Record<string, any>) =>
+    apiRequest<ApiEnvelope<{ config: any }>>('/admin/ecommerce/integrations/razorpay', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+
+  testRazorpay: (environment?: 'test' | 'live') =>
+    apiRequest<ApiEnvelope<{ success: boolean; environment: 'test' | 'live'; message: string; config: any }>>(
+      '/admin/ecommerce/integrations/razorpay/test',
+      { method: 'POST', body: JSON.stringify(environment ? { environment } : {}) },
+    ),
+
+  switchRazorpayEnvironment: (environment: 'test' | 'live', confirmed = false) =>
+    apiRequest<ApiEnvelope<{ config: any }>>(
+      '/admin/ecommerce/integrations/razorpay/switch-environment',
+      { method: 'POST', body: JSON.stringify({ environment, confirmed }) },
+    ),
+
   revealSecret: (provider: string, field: string) =>
     apiRequest<ApiEnvelope<{ value: string; field: string }>>(
       `/admin/ecommerce/integrations/${encodeURIComponent(provider)}/reveal`,
