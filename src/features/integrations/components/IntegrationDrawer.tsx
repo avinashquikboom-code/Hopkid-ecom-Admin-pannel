@@ -77,7 +77,9 @@ export const IntegrationDrawer: React.FC<IntegrationDrawerProps> = ({
               Configure {drawerProvider.displayName}
             </h2>
             <p className="text-xs text-ink-muted">
-              Secrets are AES-256-GCM encrypted and never returned to the browser.
+              {drawerProvider.fields.some((field) => field.secret)
+                ? 'Secrets are AES-256-GCM encrypted and never returned to the browser.'
+                : drawerProvider.description}
             </p>
           </div>
           <button
@@ -112,6 +114,17 @@ export const IntegrationDrawer: React.FC<IntegrationDrawerProps> = ({
               />
             </button>
           </div>
+
+          {drawerProvider.help && drawerProvider.help.length > 0 && (
+            <div className="rounded-xl border border-line bg-surface p-3.5">
+              <p className="text-xs font-semibold text-ink">How to set it up</p>
+              <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-xs leading-relaxed text-ink-muted">
+                {drawerProvider.help.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            </div>
+          )}
 
           {drawerProvider.supportsEnvironment && (
             <div>
