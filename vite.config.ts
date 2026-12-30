@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 const backendProxyTarget =
-  process.env.VITE_BACKEND_PROXY_TARGET || 'https://api.hopkid.hariharibol.com';
+  process.env.VITE_BACKEND_PROXY_TARGET || 'http://localhost:5005';
 
 // https://vite.dev/config/
 export default defineConfig({

@@ -39,6 +39,8 @@ export interface SharedWhatsAppConfig {
   connectionStatus: string;
   lastSuccessAt: string | null;
   lastError: string | null;
+  successCount?: number;
+  failureCount?: number;
 }
 
 export interface WhatsAppSavePayload {
