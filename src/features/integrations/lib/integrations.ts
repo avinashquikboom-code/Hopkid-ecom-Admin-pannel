@@ -6,6 +6,7 @@ import {
   RiLineChartLine,
   RiShareForwardLine,
   RiSparkling2Line,
+  RiLoginCircleLine,
   type RemixiconComponentType,
 } from '@remixicon/react';
 
@@ -26,6 +27,8 @@ export interface IntegrationItem {
   description: string;
   supportsEnvironment: boolean;
   fields: IntegrationField[];
+  /** Steps for getting the values, shown above the form. */
+  help?: string[];
   environment: 'test' | 'live';
   isEnabled: boolean;
   status: 'CONNECTED' | 'DISCONNECTED' | 'ERROR' | 'NOT_CONFIGURED' | 'DISABLED';
@@ -41,6 +44,7 @@ export interface IntegrationItem {
 }
 
 export const CATEGORY_ICONS: Record<string, RemixiconComponentType> = {
+  SIGN_IN: RiLoginCircleLine,
   PAYMENT: RiBankCardLine,
   SHIPPING: RiTruckLine,
   CLOUD_STORAGE: RiCloudLine,
