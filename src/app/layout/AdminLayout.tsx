@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
+import { HopKidAiWidget } from '@/features/hopkid-ai/HopKidAiWidget';
 import type { LayoutOutletContext } from '@/shared/layoutContext';
 import { Sidebar } from './Sidebar';
 import { TopHeader } from './TopHeader';
@@ -56,6 +57,7 @@ export const AdminLayout: React.FC = () => {
           </div>
         </main>
       </div>
+      <HopKidAiWidget />
     </div>
   );
 };
